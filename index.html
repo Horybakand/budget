@@ -1546,6 +1546,27 @@ body.selecting .toast{bottom:calc(210px + env(safe-area-inset-bottom))!important
 .lsstep button:disabled{color:var(--mute);opacity:.4}
 .lsn{min-width:34px;text-align:center;font-weight:800;font-size:13px}
 .lstot{font-size:11.5px;color:var(--mute);font-weight:700}
+
+/* v80: one pinned bar, fewer boxes */
+.shtop{position:sticky;top:60px;z-index:9;margin:0 -4px 8px;padding:4px 4px 8px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.shtop .shseg{margin:0}
+.shseg.shmode button{min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
+.shseg.shmode button small{font-size:11.5px;font-weight:700;color:#1f8a5e}
+.shseg.shmode button[aria-pressed=false] small{color:var(--mute)}
+.shsearch{margin-top:6px}
+.shsearch input{width:100%;font-size:16px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.shline{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:0 4px;font-size:14px}
+.shgrp{display:inline-flex;background:var(--track);border-radius:10px;padding:3px;gap:2px}
+.shgrp button{border:0;background:none;border-radius:8px;padding:0 12px;min-height:30px;font-weight:700;font-size:13px;color:var(--mute)}
+.shgrp button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.mysort{display:flex;align-items:center;gap:2px;margin:0 2px 4px;font-size:13px;color:var(--mute)}
+.mysort span{margin-right:6px}
+.mysort button{border:0;background:none;padding:4px 8px;min-height:30px;border-radius:8px;font-weight:700;font-size:13px;color:var(--mute)}
+.mysort button[aria-pressed=true]{color:var(--greenD);background:var(--soft)}
+.shfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 4px 0;font-size:13px;color:var(--mute)}
+.shfoot.due{color:#b36b00;font-weight:700}
+.lsnote{font-size:13px;margin:0 4px 6px}
+.shseg.shmode{grid-template-columns:1fr 1fr}
 </style>
 </head>
 <body>
@@ -1578,7 +1599,7 @@ body.selecting .toast{bottom:calc(210px + env(safe-area-inset-bottom))!important
    (Or leave it empty and type it into the setup screen on each device.)
    ====================================================================== */
 const APP_KEY = '';
-const APP_VERSION = '78 · Nov 28, 2026';
+const APP_VERSION = '80 · Nov 28, 2026';
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3656,17 +3677,19 @@ function shOrdFor(d,it){
   const sib=d.items.filter(x=>x.id!==it.id&&x.sec===it.sec&&(x.store||'')===(it.store||'')).sort(shByOrd);
   if(!sib.length)return shAisle(it)*1000;const r=shAisle(it);let prev=null;for(const x of sib)if(shAisle(x)<=r)prev=x;
   if(!prev)return shOrd(sib[0])-10;const nx=sib[sib.indexOf(prev)+1];return nx?(shOrd(prev)+shOrd(nx))/2:shOrd(prev)+10}
+function shWeekFoot(){const w=shWk,T=shToday(),days=Math.round((new Date(T+'T12:00:00')-new Date(shKD(w)+'T12:00:00'))/864e5);
+  return `<div class="shfoot${days>=7?' due':''}"><span>This week started ${esc(shFmt(shKD(w),{weekday:'short',month:'short',day:'numeric'}))}${days>=7?` · ${days} days ago`:''}</span><button type="button" class="linkbtn" data-shnewwk>Start a new week</button></div>`}
 function shopHTML(){
-  const ph=`<div class="pagehead"><span class="pi" style="--hue1:#2fae7a;--hue2:#2fae7a">${CART_SVG}</span><b>Shopping</b><span class="m">· weekly list</span></div>`;
+  const ph=`<div class="pagehead"><span class="pi" style="--hue1:#2fae7a;--hue2:#2fae7a">${CART_SVG}</span><b>Shopping</b></div>`;
   if(!SH)return ph+'<p class="empty">Loading your shopping list…</p>';
   if(SH.failed)return ph+'<div class="card pad"><p>Couldn’t load the shopping list.</p><button class="btn" id="shRetry">Try again</button></div>';
-  if(!SH_SECS.some(x=>x[0]===shSec))shSec='food';
   if(SH.cur)shWk=SH.cur;
-  const w=shWk,T=shToday(),days=Math.round((new Date(T+'T12:00:00')-new Date(shKD(w)+'T12:00:00'))/864e5),n=SH.items.filter(myOn).length;
-  let h=ph+`<div class="wkbar${days>=7?' due':''}"><span><b>This week</b><small>since ${esc(shFmt(shKD(w),{weekday:'short',month:'short',day:'numeric'}))}${days>=7?` · ${days} days ago`:''}</small></span><button type="button" class="btn sm${days>=7?'':' line'}" data-shnewwk>New week</button></div>
-  <div class="shseg two shmode" role="tablist"><button type="button" data-shmode="pick" aria-pressed="${shMode==='pick'}">① Choose items</button><button type="button" data-shmode="list" aria-pressed="${shMode==='list'}">② This week’s list${n?` <span class="segn">${n}</span>`:''}</button></div>`;
-  h+=shMode==='pick'?(CAT?myPickHTML():`<div id="myList">${catErr?catWait():'<p class="empty">Loading your items…</p>'}</div>`):lsHTML();
-  return h+`<div class="shtools" style="margin-top:14px"><button type="button" data-shrep>📊 What we buy</button><button type="button" data-shstores>Stores…</button></div>`;
+  const P=SH.items.filter(myOn),tot=P.reduce((a,x)=>a+(+x.price||0),0),bs=shBuys(shWk),wk=new Set(bs.map(b=>b.item)),got=P.filter(x=>wk.has(x.id)).length;
+  let top=`<div class="shseg shmode" role="tablist"><button type="button" data-shmode="pick" aria-pressed="${shMode==='pick'}"><span>① Choose items</span></button><button type="button" data-shmode="list" aria-pressed="${shMode==='list'}"><span>② This week’s list</span><small>${P.length?`${P.length} item${P.length===1?'':'s'} · ${money(tot,2)}`:'empty'}</small></button></div>`;
+  if(shMode==='pick')top+=`<div class="shsearch"><input id="myQ" type="search" placeholder="Search: eggs, walmart, produce, cleaning…" value="${esc(myQ)}" autocomplete="off" aria-label="Search"></div>`;
+  else if(P.length)top+=`<div class="shline"><span>Got <b>${got}</b> of ${P.length}</span><span class="shgrp"><button type="button" data-shgroup="store" aria-pressed="${shGroup==='store'}">By store</button><button type="button" data-shgroup="type" aria-pressed="${shGroup==='type'}">By type</button></span></div>`;
+  const body=shMode==='pick'?(CAT?myPickHTML():`<div id="myList">${catErr?catWait():'<p class="empty">Loading your items…</p>'}</div>`):lsHTML();
+  return ph+`<div class="shtop" id="shTop">${top}</div>`+body+`<div class="shtools" style="margin-top:14px"><button type="button" data-shrep>📊 What we buy</button><button type="button" data-shstores>Stores…</button></div>`;
 }
 function shRow(it){
   const T=shToday(),all=shBuys(shWk).filter(b=>b.item===it.id).sort((a,b)=>a.d.localeCompare(b.d)),today=all.filter(b=>b.d===T),got=today.length>0,had=all.length>0,due=had||shDue(it,shWk);
@@ -3684,7 +3707,7 @@ function myBindList(){
   const V=$('#view');
   V.querySelectorAll('[data-myk]').forEach(b=>b.onclick=e=>{e.stopPropagation();myToggle(b.dataset.myk)});
   V.querySelectorAll('[data-myo]').forEach(b=>b.onclick=e=>{e.stopPropagation();myPriceSheet(b.dataset.myo,b.dataset.myst||null)});
-  V.querySelectorAll('[data-mydept]').forEach(b=>b.onclick=()=>{const d=b.dataset.mydept;myCol.has(d)?myCol.delete(d):myCol.add(d);ls.set('mb-mycol',JSON.stringify([...myCol]));const y=scrollY;$('#myList').innerHTML=myListHTML();myBindList();scrollTo(0,y)});
+  V.querySelectorAll('[data-mydept]').forEach(b=>b.onclick=()=>{const d=b.dataset.mydept;myOpen.has(d)?myOpen.delete(d):myOpen.add(d);ls.set('mb-myopen',JSON.stringify([...myOpen]));const y=scrollY;$('#myList').innerHTML=myListHTML();myBindList();scrollTo(0,y)});
   const rb=V.querySelector('#myList [data-catretry]');if(rb)rb.onclick=()=>{catErr=false;render();catLoad().then(()=>{myMigrate();if(tab==='shop')render()})};
 }
 function bindShop(){
@@ -3696,14 +3719,14 @@ function bindShop(){
   V.querySelectorAll('[data-shgroup]').forEach(b=>b.onclick=()=>{shGroup=b.dataset.shgroup;ls.set('mb-shgroup2',shGroup);render()});
   const q=$('#myQ');if(q)q.oninput=()=>{myQ=q.value;$('#myList').innerHTML=myListHTML();myBindList()};
   myBindList();
-  const mt=$('#myTot'),b0=document.querySelector('.bar0');if(mt&&b0)mt.style.top=b0.offsetHeight+'px';
+  const st=$('#shTop'),b0=document.querySelector('.bar0');if(st&&b0)st.style.top=b0.offsetHeight+'px';
   V.querySelectorAll('[data-shk]').forEach(b=>b.onclick=e=>{e.stopPropagation();shToggle(b.dataset.shk)});
   V.querySelectorAll('[data-lsq]').forEach(b=>b.onclick=e=>{e.stopPropagation();lsQty(b.dataset.lsi,b.dataset.lsq==='+'?1:-1)});
   V.querySelectorAll('[data-lso]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(shJustDragged){shJustDragged=false;return}myOpenItem(b.dataset.lso)});
   V.querySelectorAll('[data-shcol]').forEach(b=>b.onclick=()=>shCollapse(b));
   const rp=V.querySelector('[data-shrep]');if(rp)rp.onclick=()=>{shRep.wk=null;shReportSheet()};
   V.querySelectorAll('[data-catadd]').forEach(b=>b.onclick=()=>catSearchSheet(''));
-  const nw=V.querySelector('[data-shnewwk]');if(nw)nw.onclick=shNewWeekSheet;
+  V.querySelectorAll('[data-shnewwk]').forEach(b=>b.onclick=shNewWeekSheet);
   const ss=V.querySelector('[data-shstores]');if(ss)ss.onclick=shStoresSheet;
 }
 function shToggle(id){
@@ -4093,7 +4116,7 @@ function catPick(it,o,listId){
 
 /* ---- My items: everything you have bought, price ranges, pick for the week (v66) ---- */
 const MY_DEPTS=['Produce','Meat & fish','Dairy & eggs','Bakery & bread','Pantry','Frozen','Snacks & sweets','Drinks','Baby & kids','Beer & wine','Other','Toiletries','Cleaning','Cleaning & household'];
-let myRows=null,myByKey={},myQ='',myView=ls.get('mb-myview')||'dept',myCol=new Set((()=>{try{return JSON.parse(ls.get('mb-mycol')||'[]')}catch(e){return []}})());
+let myRows=null,myByKey={},myQ='',myView=ls.get('mb-myview')||'dept',myOpen=new Set((()=>{try{return JSON.parse(ls.get('mb-myopen')||'[]')}catch(e){return []}})());
 let shMode=ls.get('mb-shmode')==='list'?'list':'pick',shGroup=ls.get('mb-shgroup2')==='type'?'type':'store';
 const myDeptOf=x=>{if(x.sec==='toil')return 'Toiletries';if(x.sec==='clean')return 'Cleaning';const a=shAisle(x);return {10:'Produce',20:'Bakery & bread',30:'Meat & fish',40:'Dairy & eggs',50:'Dairy & eggs',60:'Pantry',70:'Pantry',80:'Drinks',90:'Frozen'}[a]||'Other'};
 const catMineOpt=o=>o.s==='W'||!!o.x||(o.s==='M'&&!!o.y)||o.s==='F';
@@ -4172,16 +4195,10 @@ function myListHTML(){
   if(myView!=='dept'||top){const S=[...L].sort(myView==='az'&&!top?(a,b)=>a.n.localeCompare(b.n):(a,b)=>(b.t-a.t)||a.n.localeCompare(b.n));
     return `<div class="card mycard">${S.map(myRowHTML).join('')}</div>`}
   const by={};for(const r of L)(by[r.d]=by[r.d]||[]).push(r);
-  return MY_DEPTS.filter(d=>by[d]).map(d=>{const rs=by[d].sort((a,b)=>(b.t-a.t)||a.n.localeCompare(b.n)),col=myCol.has(d),sel=rs.filter(r=>myOn(myItemOf(r))).length;
+  return MY_DEPTS.filter(d=>by[d]).map(d=>{const rs=by[d].sort((a,b)=>(b.t-a.t)||a.n.localeCompare(b.n)),col=!myOpen.has(d),sel=rs.filter(r=>myOn(myItemOf(r))).length;
     return `<button type="button" class="shst mydept" data-mydept="${esc(d)}" aria-expanded="${!col}"><span class="car" aria-hidden="true">›</span><span class="stn">${esc(d)}</span><small>${sel?`<b>${sel} picked</b> · `:''}${rs.length} item${rs.length===1?'':'s'}</small></button><div class="card mycard"${col?' hidden':''}>${col?'':rs.map(myRowHTML).join('')}</div>`}).join('')}
 function myPickHTML(){
-  const all=myBuild(),cnt=s=>SH.items.filter(x=>x.sec===s&&myOn(x)).length;
-  const P=SH.items.filter(myOn),tot=P.reduce((a,x)=>a+(+x.price||0),0),noP=P.filter(x=>!(x.price>0)).length,byS={};
-  for(const x of P)if(x.price>0){const k=x.store||'Other';byS[k]=(byS[k]||0)+(+x.price)}
-  return `<div class="mytot" id="myTot"><div class="mt1"><span><b>${P.length}</b> item${P.length===1?'':'s'} picked</span><span class="mtv">${money(tot,2)}</span></div>${P.length?`<div class="mt2">${Object.entries(byS).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="mts s${esc(Object.keys(CAT_ST).find(z=>CAT_ST[z]===k)||'U')}">${esc(k)} <b>${money(v,2)}</b></span>`).join('')}${noP?`<span class="mtn">${noP} without a price</span>`:''}</div>`:'<div class="mt2"><span class="mtn">Tick items to see the total</span></div>'}</div>
-  <input id="myQ" class="catq myq" type="search" placeholder="Search: eggs, walmart, produce, cleaning…" value="${esc(myQ)}" autocomplete="off">
-  <div class="mychips"><span>Show</span>${[['dept','By aisle'],['often','Most bought'],['az','A–Z']].map(([v,n])=>`<button type="button" data-myview="${v}" aria-pressed="${myView===v}">${n}</button>`).join('')}</div>
-  <p class="muted myhint">Tick what you need this week. Prices are per item or per lb; set how many on <b>② This week’s list</b>. Each store’s lowest price is shown; tap a store to see its options. Search by name, store (e.g. “walmart eggs”) or type (e.g. “produce”, “cleaning”).</p>
+  return `<div class="mysort"><span>Sort</span>${[['dept','By aisle'],['often','Most bought'],['az','A–Z']].map(([v,n])=>`<button type="button" data-myview="${v}" aria-pressed="${myView===v}">${n}</button>`).join('')}</div>
   <div id="myList">${myListHTML()}</div>
   <button type="button" class="btn line full" data-catadd style="margin-top:12px">+ Add something you’ve never bought</button>`}
 /* ---- this week's list ---- */
@@ -4204,10 +4221,9 @@ function lsRow(it,byStore){
 function lsHTML(){
   const w=shWk,bs=shBuys(w),T=shToday(),todaySet=new Set(bs.filter(b=>b.d===T).map(b=>b.item)),wkSet=new Set(bs.map(b=>b.item));
   const L=SH.items.filter(x=>myOn(x));
-  if(!L.length)return `<div class="card pad"><p style="margin-top:0"><b>Nothing on this week’s list yet.</b></p><p class="muted">Go to <b>① Choose items</b>, tick what you need and pick a price. It shows up here, ready to group by store.</p><button type="button" class="btn full" data-shmode="pick">① Choose items</button></div>`;
+  if(!L.length)return `<div class="card pad"><p style="margin-top:0"><b>Nothing on this week’s list yet.</b></p><p class="muted">Go to <b>① Choose items</b>, tick what you need and pick a price. It shows up here, ready to group by store.</p><button type="button" class="btn full" data-shmode="pick">① Choose items</button></div>${shWeekFoot()}`;
   const est=L.reduce((a,x)=>a+(+x.price||0),0),got=L.filter(x=>wkSet.has(x.id)).length,noP=L.filter(x=>!(x.price>0)).length;
-  let h=`<div class="card shsum"><div class="r"><span><b>${L.length}</b> item${L.length===1?'':'s'} · got <b>${got}</b></span><span>About <b>${money(est)}</b></span></div>${noP?`<div class="r"><span class="sub">${noP} item${noP===1?' has':'s have'} no price yet</span></div>`:''}</div>
-  <div class="mychips"><span>Group</span><button type="button" data-shgroup="store" aria-pressed="${shGroup==='store'}">🏪 By store</button><button type="button" data-shgroup="type" aria-pressed="${shGroup==='type'}">By type</button></div>`;
+  let h=noP?`<p class="muted lsnote">${noP} item${noP===1?' has':'s have'} no price yet.</p>`:'';
   const groups=[];
   if(shGroup==='store'){const st=[...shStores()];for(const x of L)if(x.store&&!st.includes(x.store))st.push(x.store);
     for(const s of [...st,''])groups.push([s||'Store not chosen',L.filter(x=>(x.store||'')===s),s]);}
@@ -4215,8 +4231,7 @@ function lsHTML(){
   for(const [title,its,gk] of groups){if(!its.length)continue;
     const open=its.filter(x=>!todaySet.has(x.id)).sort(shByOrd),done=its.filter(x=>todaySet.has(x.id)).sort(shByOrd),col=shCol.has(gk),sub=its.reduce((a,x)=>a+(+x.price||0),0),g=its.filter(x=>wkSet.has(x.id)).length;
     h+=`<button type="button" class="shst" data-shcol="${esc(gk)}" aria-expanded="${!col}" data-flip="h${esc(gk)}"><span class="car" aria-hidden="true">›</span><span class="stn">${esc(title)}</span><small>${g}/${its.length} got${sub?' · '+money(sub):''}</small></button><div class="card shcard"${col?' hidden':''}>${[...open,...done].map(x=>lsRow(x,shGroup==='store')).join('')}</div>`}
-  return h+`<button type="button" class="btn line full" data-catadd style="margin-top:12px">+ Add an item</button>
-   <p class="muted" style="margin:8px 4px">Tick an item when it’s in the cart. Tap it to change the price, store or quantity. Touch and hold to move it.</p>`}
+  return h+`<button type="button" class="btn line full" data-catadd style="margin-top:12px">+ Add an item</button>${shWeekFoot()}`}
 /* ---- choose: on/off, every price ---- */
 function myToggle(key){
   const r=myByKey[key];if(!r)return;const x=myItemOf(r),cur=myCur();
