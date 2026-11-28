@@ -1,11 +1,11 @@
 /* Chikez Budget: keeps the app itself available offline.
    It only stores the app's own files (this page and its icons).
    Budget data always comes from your Dropbox and is never stored here. */
-const CACHE = 'chikez-app-v59';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'chikez-app-v78';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './inventory.js'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(fetch(req).then(r => {
     if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return r;
-  }).catch(() => caches.match(req).then(m => m || caches.match('./index.html'))));
+  }).catch(() => caches.match(req, { ignoreSearch: true }).then(m => m || (/\.(json|js)$/.test(url.pathname) && !url.pathname.endsWith('sw.js') ? Response.error() : caches.match('./index.html')))));
 });
 // Tapping a reminder notification opens the app.
 self.addEventListener('notificationclick', e => {
