@@ -1606,7 +1606,7 @@ body.selecting .toast{bottom:calc(210px + env(safe-area-inset-bottom))!important
    (Or leave it empty and type it into the setup screen on each device.)
    ====================================================================== */
 const APP_KEY = '';
-const APP_VERSION = '81 · Nov 28, 2026';
+const APP_VERSION = '83 · Nov 28, 2026';
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -4153,7 +4153,7 @@ function myBuild(){
       const sec=CAT_SEC[it.sec]||'food',d=it.d==='Cleaning & household'?'Cleaning':MY_DEPTS.includes(it.d)?it.d:(sec==='toil'?'Toiletries':sec==='clean'?'Cleaning':'Other');
       const st=L=>{let t=0,last='';for(const o of L)if(o.s==='W'){t+=o.ta||0;if((o.d||'')>last)last=o.d}return {t,last}};
       if(it.gen&&!B.has(it.k)){const s=st(mine),usual=[...mine].sort((a,b)=>(b.s==='W')-(a.s==='W')||(b.d||'').localeCompare(a.d||'')||(b.ta||0)-(a.ta||0))[0];
-        rows.push({key:it.k,k:it.k,n:it.n.replace(/,\s*(other)$/i,''),d,sec,t:s.t,last:s.last,usual,also:[...new Set(mine.map(o=>o.n))].slice(0,4)})}
+        rows.push({key:it.k,k:it.k,n:it.n.replace(/,\s*(other)$/i,'').replace(/^Berries, (blue|straw|black)$/i,(m,a)=>a[0].toUpperCase()+a.slice(1)+'berries'),d,sec,t:s.t,last:s.last,usual,also:[...new Set(mine.map(o=>o.n))].slice(0,4)})}
       else for(const o of mine){const s=st([o]);rows.push({key:'p:'+o.s+'|'+o.n.toLowerCase(),k:it.k,n:o.n,d,sec,t:s.t,last:s.last,usual:o,prod:o,grp:it.gen?it.n:null})}}
     myRows=rows;myRows._c=CAT;
   }
@@ -4193,7 +4193,7 @@ function myTerms(){const q=myQ.toLowerCase().replace(/hy[\s-]*vee/g,'hyvee').tri
   return {st:[...new Set(st)],ty,words}}
 const MY_FISH=/salmon|tilapia|\bcod\b|fish|trout|shrimp|tuna|halibut|pollock|sardine|mackerel|scallop|crab|lobster|haddock|swordfish|mahi|anchov|seafood/i;
 function myFilter(rows){const T=myTerms();if(!T.st.length&&!T.ty.length&&!T.words.length)return rows;
-  return rows.filter(r=>{const txt=(r.n+' '+(r.also||[]).join(' ')+' '+(r.grp||'')).toLowerCase();
+  return rows.filter(r=>{if(r.srch==null)r.srch=(r.n+' '+(r.also||[]).join(' ')+' '+(r.grp||'')+' '+(r.prod||r.custom?'':myCands(r,true).map(o=>o.n.split(/\s(?:with|in|w\/)\s|,|\s-\s|\(/i)[0]).join(' '))).toLowerCase();const txt=r.srch;
     if(!T.words.every(w=>(w==='fish'||w==='seafood')?MY_FISH.test(txt)&&r.d!=='Pantry'||txt.includes(w):txt.includes(w)))return false;
     if(!T.ty.every(w=>MY_TYPEW[w].includes(r.d)||txt.includes(w)))return false;
     if(T.st.length){const have=new Set(myStores(r).map(z=>z.s));if(!T.st.some(s=>have.has(s)))return false}
@@ -4212,7 +4212,8 @@ function myListHTML(){
   const all=myBuild();if(!all)return catErr?catWait():'<p class="empty">Loading your items…</p>';
   const L=myFilter(all);if(!L.length)return `<p class="empty">${myQ.trim()?`Nothing you’ve bought matches “${esc(myQ.trim())}”.`:'Nothing here yet.'}</p>`;
   const top=myQ.trim()?L.length:0;
-  if(myView!=='dept'||top){const S=[...L].sort(myView==='az'&&!top?(a,b)=>a.n.localeCompare(b.n):(a,b)=>(b.t-a.t)||a.n.localeCompare(b.n));
+  const T=myTerms().words,own=r=>T.length&&T.every(w=>r.n.toLowerCase().includes(w))?0:1;
+  if(myView!=='dept'||top){const S=[...L].sort(myView==='az'&&!top?(a,b)=>a.n.localeCompare(b.n):(a,b)=>(top?own(a)-own(b):0)||(b.t-a.t)||a.n.localeCompare(b.n));
     return `<div class="card mycard">${S.map(myRowHTML).join('')}</div>`}
   const by={};for(const r of L)(by[r.d]=by[r.d]||[]).push(r);
   return MY_DEPTS.filter(d=>by[d]).map(d=>{const rs=by[d].sort((a,b)=>(b.t-a.t)||a.n.localeCompare(b.n)),col=!myOpen.has(d),sel=rs.filter(r=>myOn(myItemOf(r))).length;
