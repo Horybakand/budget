@@ -1454,11 +1454,20 @@ body.selecting .toast{bottom:calc(210px + env(safe-area-inset-bottom))!important
 .phb img,.pph{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--line);display:block}
 .lsrow .phb{padding:0}.lsrow .phb img{width:36px;height:36px}
 .oeph{display:flex;gap:12px;align-items:center;margin:4px 0 12px}.oeph .big{width:96px;height:96px;border-radius:12px;object-fit:cover;background:var(--line);display:grid;place-items:center;color:var(--muted);font-size:12px;text-align:center;flex:none}
-.oeph .acts{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.oeph .acts{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:0;flex:1}.oeph .acts .btn{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-height:42px;padding:6px 10px}
 .phgrid{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;max-width:200px}.pht{position:relative}.pht:not(.main) img{width:46px;height:46px}.phx{position:absolute;top:-6px;right:-6px;display:flex;gap:2px}.phx button{width:22px;height:22px;border-radius:7px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:1;padding:0}
 #oePh.drop{outline:2px dashed #2f7bd6;outline-offset:4px;border-radius:12px}.oeph{align-items:flex-start}
 .phb{position:relative}.phn{position:absolute;right:-2px;bottom:4px;font-style:normal;font-size:10.5px;font-weight:800;background:#1f2933;color:#fff;border-radius:6px;padding:0 4px}
 .phview>div{position:relative;text-align:center}.phnav{position:absolute;top:40%;width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.85);font-size:24px}.phnav.l{left:4px}.phnav.r{right:4px}
+.onl{color:#1f8a4c;font-weight:800}
+.lsn{border:0;background:none;font:inherit;font-weight:800;color:var(--ink);padding:0 4px;min-width:3.2em;cursor:text;text-decoration:underline dotted;text-underline-offset:3px}
+.lsin{width:4.2em;font:inherit;font-weight:800;text-align:center;border:1px solid #2f7bd6;border-radius:8px;padding:2px 4px;background:var(--card);color:var(--ink)}
+.mpbest{margin:0 0 4px;font-size:14px}.mpst{display:flex;align-items:baseline;gap:8px}.mpst small{font-weight:600;color:var(--muted)}
+.stn{font-weight:800}.stn.sW{color:#1f6b2e}.stn.sH{color:#c8102e}.stn.sM{color:#0071ce}.stn.sT{color:#cc0000}.stn.sF{color:#8b1a1a}
+.mpbtns{margin-top:8px}
+.btnrow{display:flex;gap:8px;margin-bottom:8px}.btnrow>.btn{flex:1 1 0;min-width:0}
+#sheet .btn,.btnrow .btn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phview img.phbig{width:min(94vw,820px);height:auto;max-height:80vh;object-fit:contain;background:#111}
 .phview{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:16px;cursor:zoom-out}.phview img{max-width:100%;max-height:82vh;border-radius:12px}.phview p{color:#fff;margin:10px 0 0;text-align:center;font-size:14px}
 .catsw.inl{display:flex;gap:8px;align-items:center;margin:4px 0 8px;font-size:14px}.catlist .myopt:last-child{border-bottom:0}
 .myopt .catopt{flex:1;border:0;border-radius:0;min-width:0}
@@ -1619,7 +1628,7 @@ body.selecting .toast{bottom:calc(210px + env(safe-area-inset-bottom))!important
    (Or leave it empty and type it into the setup screen on each device.)
    ====================================================================== */
 const APP_KEY = '';
-const APP_VERSION = '87 · Nov 29, 2026';
+const APP_VERSION = '88 · Nov 30, 2026';
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3732,7 +3741,7 @@ function shWeeksSheet(){
    <div class="card catlist">${row(cur)}${fut.map(row).join('')}</div>
    ${past.length?`<h3 class="myh">Earlier weeks</h3><div class="card catlist">${past.map(row).join('')}</div>`:''}
    <h3 class="myh">${esc(shWkName(vw))} · ${esc(shWkShort(vw))}</h3>
-   <div class="split"><button type="button" class="btn line" id="wkCopy">Copy items from…</button>${vp.n?'<button type="button" class="btn line rmb" id="wkClear">Clear this list</button>':''}</div>`,()=>{
+   <div class="btnrow"><button type="button" class="btn line" id="wkCopy">Copy from…</button>${vp.n?'<button type="button" class="btn line rmb" id="wkClear">Clear list</button>':''}</div>`,()=>{
     $('#sheet').querySelectorAll('[data-gow]').forEach(b=>b.onclick=()=>{closeSheet();shGoWeek(b.dataset.gow)});
     $('#wkCopy').onclick=()=>shCopySheet();
     const c=$('#wkClear');if(c){let arm=false;c.onclick=()=>{if(!arm){arm=true;c.textContent='Tap again to clear';return}shClearWeek()}}
@@ -3800,10 +3809,14 @@ function bindShop(){
   const st=$('#shTop'),b0=document.querySelector('.bar0');if(st&&b0)st.style.top=b0.offsetHeight+'px';
   V.querySelectorAll('[data-shk]').forEach(b=>b.onclick=e=>{e.stopPropagation();shToggle(b.dataset.shk)});
   V.querySelectorAll('[data-lsq]').forEach(b=>b.onclick=e=>{e.stopPropagation();lsQty(b.dataset.lsi,b.dataset.lsq==='+'?1:-1)});
+  V.querySelectorAll('[data-lsset]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.lsset,x=SH.items.find(y=>y.id===id);if(!x)return;const U=myUnit(x);
+    const inp=document.createElement('input');inp.className='lsin';inp.inputMode='decimal';inp.value=U.n;inp.setAttribute('aria-label',U.lb?'Pounds':'How many');b.replaceWith(inp);inp.focus();inp.select();
+    let done=false;const go=()=>{if(done)return;done=true;const v=evalExpr(inp.value);if(v>0&&Math.abs(v-U.n)>1e-9)lsQty(id,0,U.lb?v:Math.max(1,Math.round(v)));else render()};
+    inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}if(ev.key==='Escape'){done=true;render()}};inp.onblur=go});
   V.querySelectorAll('[data-lso]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(shJustDragged){shJustDragged=false;return}myOpenItem(b.dataset.lso)});
   V.querySelectorAll('[data-shcol]').forEach(b=>b.onclick=()=>shCollapse(b));
   const rp=V.querySelector('[data-shrep]');if(rp)rp.onclick=()=>{shRep.wk=null;shReportSheet()};
-  V.querySelectorAll('[data-catadd]').forEach(b=>b.onclick=()=>catSearchSheet(''));
+  V.querySelectorAll('[data-catadd]').forEach(b=>b.onclick=()=>myAddSheet(''));
   V.querySelectorAll('[data-shnewwk]').forEach(b=>b.onclick=shNewWeekSheet);
   V.querySelectorAll('[data-shgocur]').forEach(b=>b.onclick=()=>shGoWeek(null));
   V.querySelectorAll('[data-shcopy]').forEach(b=>b.onclick=()=>shCopySheet());
@@ -4168,7 +4181,7 @@ function catSearchSheet(q){
       const R=catSearch(catQ);
       box.innerHTML=!catQ.trim()?'<p class="empty">Type what you need.</p>':R.length?R.map(it=>{const L=catSorted(it,true),c=L.find(o=>!o.ship)||L[0],st=[...new Set(L.map(o=>o.s))];
         return `<button type="button" class="catit" data-cit="${esc(it.k)}"><span class="cn"><b>${esc(it.n)}</b><small>${L.length} option${L.length===1?'':'s'} · ${st.map(s=>CAT_ST[s]).join(', ')}</small></span><span class="cp">${c?'from '+money(catPrice(c),2):''}<small>${c?esc(catPU(c)):''}</small></span></button>`}).join(''):`<p class="empty">Nothing in the inventory for “${esc(catQ)}”.</p><button type="button" class="btn line full" id="catOwn">Add “${esc(catQ.trim())}” as my own item</button>`;
-      box.querySelectorAll('[data-cit]').forEach(b=>b.onclick=()=>catItemSheet(b.dataset.cit,null));
+      box.querySelectorAll('[data-cit]').forEach(b=>b.onclick=()=>myOpenCat(b.dataset.cit));
       const ow=$('#catOwn');if(ow)ow.onclick=()=>shItemEdit(null,catQ.trim().slice(0,40),'')};
     inp.oninput=draw;draw();if(!catQ)setTimeout(()=>inp.focus(),60);
     if(!CAT)catLoad().then(()=>{if($('#catQ'))draw()});
@@ -4233,14 +4246,16 @@ function phFill(root){(root||document).querySelectorAll('img[data-ph]:not([data-
 setTimeout(()=>{new MutationObserver(()=>phFill()).observe(document.body,{childList:true,subtree:true});
   document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-phv]');if(!t)return;e.preventDefault();e.stopPropagation();
     const ids=t.dataset.phv.split(','),nm=t.dataset.phn||'';let i=+(t.dataset.phi||0);const v=document.createElement('div');v.className='phview';
-    const show=()=>{v.innerHTML=`<div>${phImg({id:ids[i]},'')}<p>${esc(nm)}${ids.length>1?` · ${i+1} of ${ids.length}`:''} · tap to close</p>${ids.length>1?'<button type="button" class="phnav l" aria-label="Previous photo">‹</button><button type="button" class="phnav r" aria-label="Next photo">›</button>':''}</div>`;phFill(v);
+    const show=()=>{v.innerHTML=`<div>${phImg({id:ids[i]},'phbig')}<p>${esc(nm)}${ids.length>1?` · ${i+1} of ${ids.length}`:''} · tap to close</p>${ids.length>1?'<button type="button" class="phnav l" aria-label="Previous photo">‹</button><button type="button" class="phnav r" aria-label="Next photo">›</button>':''}</div>`;phFill(v);
       v.querySelectorAll('.phnav').forEach(x=>x.onclick=ev=>{ev.stopPropagation();i=(i+(x.classList.contains('l')?-1:1)+ids.length)%ids.length;show()})};
     v.onclick=()=>v.remove();document.body.appendChild(v);show()},true)},0);
 let myFixSig=null;
 function myApplyFix(){if(!CAT)return;const F=(SH&&SH.invfix)||{},sig=JSON.stringify(F);if(sig===myFixSig)return;myFixSig=sig;
   for(const id of (CAT._ua||[])){const o=CAT.opts[id],it=o&&CAT.byK[o.ik];if(it)it.o=it.o.filter(z=>z!==id);if(o&&o.eqk){const w=myIdx()[o.eqk];if(w&&w.eq)w.eq=w.eq.filter(z=>z!==id)}delete CAT.opts[id]}CAT._ua=[];CAT.byN=null;
-  for(const [aid,a] of Object.entries(F.add||{})){const it=CAT.byK[a.k];if(!it||!a.n)continue;const id='U'+aid,p=+a.p;
-    const o={id,s:a.s,n:a.n,n0:a.n0||a.n,p,ik:a.k,o:!!a.o,y:true,mine:1,src:'you',d:a.d,by:a.by,sec:it.sec};
+  for(const k of (CAT._ui||[])){const it=CAT.byK[k];if(it&&!it.o.length){CAT.items=CAT.items.filter(z=>z!==it);delete CAT.byK[k]}}CAT._ui=[];
+  for(const [k,u] of Object.entries(F.items||{})){if(CAT.byK[k])continue;const it={k,n:u.n,d:u.d||'Other',gen:true,o:[],sec:u.sec||'grocery',mine:1};CAT.items.push(it);CAT.byK[k]=it;CAT._ui.push(k)}
+  for(const [aid,a] of Object.entries(F.add||{})){const it=CAT.byK[a.k]||CAT.byK[(CAT.remap||{})[a.k]]||(a.eq&&myIdx()[a.eq]&&CAT.byK[myIdx()[a.eq].i]);if(!it||!a.n)continue;a.k=it.k;const id='U'+aid,p=+a.p;
+    const o={id,s:a.s,n:a.n,n0:a.n0||a.n,p,ik:it.k,o:!!a.o,y:true,mine:1,src:'you',d:a.d,by:a.by,sec:it.sec};
     if(a.per==='lb')Object.assign(o,{per:'lb',q:16,u:'oz',pu:p/16});else if(a.q>0&&a.u){const q=a.u==='lb'?a.q*16:+a.q,u=a.u==='lb'?'oz':a.u;Object.assign(o,{per:'each',q,u,pu:p/q})}else Object.assign(o,{per:'each',qe:1});
     CAT.opts[id]=o;it.o.push(id);CAT._ua.push(id);if(a.eq){o.eqk=a.eq;const w=myIdx()[a.eq];if(w){w.eq=(w.eq||[]).filter(z=>CAT.opts[z]||z===id);if(!w.eq.includes(id))w.eq.push(id)}}}
   CAT.byN=null;
@@ -4330,15 +4345,15 @@ function myListHTML(){
 function myPickHTML(){
   return `<div class="mysort"><span>Sort</span>${[['dept','By aisle'],['often','Most bought'],['az','A–Z'],['sel','Picked only']].map(([v,n])=>`<button type="button" data-myview="${v}" aria-pressed="${myView===v}">${n}</button>`).join('')}</div>
   <div id="myList">${myListHTML()}</div>
-  <button type="button" class="btn line full" data-catadd style="margin-top:12px">+ Add something you’ve never bought</button>`}
+  <button type="button" class="btn line full" data-catadd style="margin-top:12px">+ Add an item</button>`}
 /* ---- this week's list ---- */
 function myUnit(x){ // {p: price for one pack or lb, q: pack size text, n: quantity, step, total}
-  const o=myOpt(x),n=+x.qty||1,step=x.unit==='lb'?.5:1,tot=+x.price||0;
+  const o=myOpt(x),n=+x.qty||1,step=x.unit==='lb'?.25:1,tot=+x.price||0;
   if(o)return {p:catPrice(o),q:o.per==='lb'?'/lb':(catSize(o)&&!o.qe?catSize(o):''),n,step,tot,lb:o.per==='lb'};
   if(!(tot>0))return {p:0,q:'',n,step,tot:0};
   const u=x.unit&&x.unit!=='each'?x.unit:'';return {p:tot/n,q:u==='lb'?'/lb':u,n,step,tot,lb:u==='lb'}}
 const myQtyLbl=(U)=>U.lb?(U.n+' lb'):('×'+U.n);
-function lsQty(id,d){const x=SH.items.find(y=>y.id===id);if(!x)return;const U=myUnit(x),n=Math.round((U.n+d*U.step)*100)/100;if(n<U.step)return;
+function lsQty(id,d,abs){const x=SH.items.find(y=>y.id===id);if(!x)return;const U=myUnit(x),n=abs!=null?Math.round(abs*100)/100:Math.round((U.n+d*U.step)*100)/100;if(!(n>0)||(abs==null&&n<U.step))return;
   const o=myOpt(x);shSave(dd=>{const y=dd.items.find(z=>z.id===id);if(!y)return;y.qty=n;if(o)y.price=catLine(o,n);else if(U.p>0)y.price=Math.round(U.p*n*100)/100})}
 function lsRow(it,byStore){
   const T=shToday(),all=shBuys(shWk).filter(b=>b.item===it.id).sort((a,b)=>a.d.localeCompare(b.d)),today=all.filter(b=>b.d===T),got=today.length>0,had=all.length>0;
@@ -4347,11 +4362,11 @@ function lsRow(it,byStore){
     sub.push('✓ '+Object.entries(byDay).map(([d,L])=>`${d===T?'Today':(shFmt(d,{weekday:'short'})+' '+(+d.slice(8,10)))} ${L.map(b=>shUnitTxt(b.qty,b.unit)).join(' + ')}`).join(' · '))}
   const prod=o?o.n:(it.note||''),U=myUnit(it);
   const price=U.p>0?`<span class="lsp"><b>${money(U.p,2)}</b>${U.q?`<small>${U.q==='/lb'?'/lb':' / '+esc(U.q)}</small>`:''}</span>`:'<span class="lsp none">no price</span>';
-  return `<div class="shrow lsrow${got?' got':''}${had&&!got?' had':''}" data-shi="${esc(it.id)}" data-flip="s${esc(it.id)}"><button type="button" class="shchk" data-shk="${esc(it.id)}" aria-pressed="${got}" aria-label="${got?'Bought today. Tap to undo':'Mark as bought today'}">${got?'✓':''}</button>${o?phBtn(o,it.name):''}<button type="button" class="shn" data-lso="${esc(it.id)}"><b>${esc(it.name)}</b>${prod&&prod!==it.name?`<small>${esc(prod)}</small>`:''}${!byStore&&it.store?`<small class="lst">${esc(it.store)}</small>`:''}${sub.length?`<small class="stamp">${esc(sub.join(' '))}</small>`:''}</button><div class="lsr">${price}<span class="lsstep"><button type="button" data-lsq="-" data-lsi="${esc(it.id)}" aria-label="Less" ${U.n-U.step<U.step-1e-9?'disabled':''}>−</button><span class="lsn">${esc(myQtyLbl(U))}</span><button type="button" data-lsq="+" data-lsi="${esc(it.id)}" aria-label="More">+</button></span>${U.tot>0&&U.n!==1?`<small class="lstot">${money(U.tot,2)}</small>`:''}</div></div>`}
+  return `<div class="shrow lsrow${got?' got':''}${had&&!got?' had':''}" data-shi="${esc(it.id)}" data-flip="s${esc(it.id)}"><button type="button" class="shchk" data-shk="${esc(it.id)}" aria-pressed="${got}" aria-label="${got?'Bought today. Tap to undo':'Mark as bought today'}">${got?'✓':''}</button>${o?phBtn(o,it.name):''}<button type="button" class="shn" data-lso="${esc(it.id)}"><b>${esc(it.name)}</b>${prod&&prod!==it.name?`<small>${esc(prod)}</small>`:''}${!byStore&&it.store?`<small class="lst">${esc(it.store)}</small>`:''}${sub.length?`<small class="stamp">${esc(sub.join(' '))}</small>`:''}</button><div class="lsr">${price}<span class="lsstep"><button type="button" data-lsq="-" data-lsi="${esc(it.id)}" aria-label="Less" ${U.n-U.step<U.step-1e-9?'disabled':''}>−</button><button type="button" class="lsn" data-lsset="${esc(it.id)}" aria-label="Type the amount">${esc(myQtyLbl(U))}</button><button type="button" data-lsq="+" data-lsi="${esc(it.id)}" aria-label="More">+</button></span>${U.tot>0&&U.n!==1?`<small class="lstot">${money(U.tot,2)}</small>`:''}</div></div>`}
 function lsHTML(){
   const w=shWk,bs=shBuys(w),T=shToday(),todaySet=new Set(bs.filter(b=>b.d===T).map(b=>b.item)),wkSet=new Set(bs.map(b=>b.item));
   const L=SH.items.filter(x=>myOn(x));
-  if(!L.length)return `<div class="card pad"><p style="margin-top:0"><b>Nothing on ${myCur()===SH.cur?'the list':esc(shWkName(myCur()).toLowerCase().replace(/^week/,'the week'))+'’s list'} yet.</b></p><p class="muted">Go to <b>① Choose items</b>, tick what you need and pick a price. It shows up here, ready to group by store.</p><div class="split"><button type="button" class="btn" data-shmode="pick">① Choose items</button><button type="button" class="btn line" data-shcopy>Copy a week…</button></div></div>${shWeekFoot()}`;
+  if(!L.length)return `<div class="card pad"><p style="margin-top:0"><b>Nothing on ${myCur()===SH.cur?'the list':esc(shWkName(myCur()).toLowerCase().replace(/^week/,'the week'))+'’s list'} yet.</b></p><p class="muted">Go to <b>① Choose items</b>, tick what you need and pick a price. It shows up here, ready to group by store.</p><div class="btnrow"><button type="button" class="btn" data-shmode="pick">① Choose items</button><button type="button" class="btn line" data-shcopy>Copy a week…</button></div></div>${shWeekFoot()}`;
   const est=L.reduce((a,x)=>a+(+x.price||0),0),got=L.filter(x=>wkSet.has(x.id)).length,noP=L.filter(x=>!(x.price>0)).length;
   let h=noP?`<p class="muted lsnote">${noP} item${noP===1?' has':'s have'} no price yet.</p>`:'';
   const groups=[];
@@ -4373,29 +4388,30 @@ function myNew(r,o){const st=o?CAT_ST[o.s]:'';
   return {id:rid(),mk:r.key,ck:r.k,sec:r.sec,name:r.n.slice(0,40),qty:1,unit:o&&o.per==='lb'?'lb':'each',every:1,pick:myCur(),store:st,opt:o?o.id:null,optn:o?o.s+'|'+(o.n0||o.n):null,price:o?catLine(o,1):null,note:o?o.n.slice(0,300):''}}
 function myLink(o){if(o.src==='you'||myNoWeb(o))return '';if(o.url)return o.url;const q=encodeURIComponent(o.n.replace(/\s*-\s*\d.*$/,'').slice(0,80));
   if(o.s==='M')return 'https://www.walmart.com/search?q='+q;if(o.s==='H')return 'https://www.hy-vee.com/aisles-online/search?search='+q;return ''}
-function myOptRow(o,ref,cur){const pr=catPrice(o),nv=myNorm(o,ref),lk=myLink(o);
-  return `<div class="myopt${cur?' cur':''}">${phBtn(o)}<button type="button" class="catopt" data-mopt="${esc(o.id)}"><span class="cs s${o.s}">${esc(CAT_ST[o.s])}</span><span class="cn"><b>${esc(o.n)}</b><small>${esc(catSize(o))} · ${money(pr,2)}${o.per==='lb'?'/lb':''}${catPU(o)?' · '+esc(catPU(o)):''}</small><span class="ctags">${cur?'<i class="ct you">✓ your pick</i>':''}${catTags(o)}</span></span><span class="cp">${nv!=null?money(nv,2)+(ref.lb?'<small>per lb</small>':'<small>for '+esc(myQtyTxt(ref))+'</small>'):money(pr,2)+(o.per==='lb'?'<small>/lb</small>':'')}</span></button>${lk?`<a class="mylink" href="${esc(lk)}" target="_blank" rel="noopener noreferrer" aria-label="See it on ${esc(CAT_ST[o.s])}’s website">↗</a>`:''}<button type="button" class="mylink myed" data-moed="${esc(o.id)}" aria-label="Edit or remove this product">✎</button></div>`}
+function myOptRow(o,ref,cur,noSt){const pr=catPrice(o),nv=myNorm(o,ref),lk=myLink(o);
+  return `<div class="myopt${cur?' cur':''}">${phBtn(o)}<button type="button" class="catopt" data-mopt="${esc(o.id)}">${noSt?'':`<span class="cs s${o.s}">${esc(CAT_ST[o.s])}</span>`}<span class="cn"><b>${esc(o.n)}</b><small>${esc([o.per==='lb'?'sold by the lb':catSize(o),o.per==='lb'?'':catPU(o)].filter(Boolean).join(' · ')||'size not known')}</small><span class="ctags">${cur?'<i class="ct you">✓ your pick</i>':''}${catTags(o)}</span></span><span class="cp">${nv!=null?money(nv,2)+(ref.lb?'<small>per lb</small>':'<small>for '+esc(myQtyTxt(ref))+'</small>'):money(pr,2)+(o.per==='lb'?'<small>/lb</small>':'')}</span></button>${lk?`<a class="mylink" href="${esc(lk)}" target="_blank" rel="noopener noreferrer" aria-label="See it on ${esc(CAT_ST[o.s])}’s website">↗</a>`:''}<button type="button" class="mylink myed" data-moed="${esc(o.id)}" aria-label="Edit or remove this product">✎</button></div>`}
 function myOpenItem(id){const x=SH.items.find(y=>y.id===id);if(!x)return;myBuild();if(!CAT){shItemSheet(id);return}
   myPriceSheet(x.mk&&myByKey[x.mk]?x.mk:'u:'+x.id)}
+/* One window for an item, used everywhere (Choose items, the week's list, search, adding):
+   each store, then each brand and size at that store. */
+const MY_SORD=['W','H','M','T','F'];
 function myPriceSheet(key,only){
   const r=myByKey[key];if(!r)return;const fs=o=>!only||o.s===only;const x=myItemOf(r);if(!x&&r.custom)return;
-  const on=myOn(x),cur=x&&myOpt(x),ref=myRef(r),L=myCands(r,catShip).filter(fs),hid=r.custom||r.prod?0:myCands(r,true).filter(o=>o.ship).length;
-  const cmp=L.filter(o=>myNorm(o,ref)!=null).sort((a,b)=>myNorm(a,ref)-myNorm(b,ref)),rest=L.filter(o=>myNorm(o,ref)==null).sort((a,b)=>catPrice(a)-catPrice(b));
-  let more=[];if(r.prod&&r.grp){const it=CAT.byK[r.k];more=it.o.map(catO).filter(o=>o&&o.id!==r.prod.id&&!o.ship&&fs(o)).sort((a,b)=>catPrice(a)-catPrice(b)).slice(0,30)}
-  const qty=x?x.qty:1;
+  const on=myOn(x),cur=x&&myOpt(x),ref=myRef(r),L=myCands(r,catShip).filter(fs),hid=r.custom?0:myCands(r,true).filter(o=>o.ship).length;
+  const best=L.filter(o=>myNorm(o,ref)!=null).sort((a,b)=>myNorm(a,ref)-myNorm(b,ref))[0];
+  const stores=MY_SORD.filter(s=>L.some(o=>o.s===s));
+  const bySt=s=>L.filter(o=>o.s===s).sort((a,b)=>(cur&&b.id===cur.id)-(cur&&a.id===cur.id)||a.n.localeCompare(b.n)||((+a.q||0)-(+b.q||0)));
   const others=only?[...new Set(myCands(r).map(o=>o.s))].filter(z=>z!==only):[];
-  openSheet(head(esc(r.n))+`<p class="muted" style="margin-top:0">${only?`<b>${esc(CAT_ST[only])}</b> · `:''}${on?'<b>on the list</b>':'not on the list yet'}${others.length?` · <button type="button" class="linkbtn" id="mpAll">compare ${others.length+1} stores</button>`:''}</p>
-
-   ${cmp.length?`<h3 class="myh">Same amount compared · ${esc(ref.lb?'per lb':'for '+myQtyTxt(ref))}</h3><div class="card catlist">${cmp.map(o=>myOptRow(o,ref,cur&&cur.id===o.id)).join('')}</div>`:''}
-   ${rest.length?`<h3 class="myh">${cmp.length?'Size not known':'Prices found'}</h3><div class="card catlist">${rest.map(o=>myOptRow(o,null,cur&&cur.id===o.id)).join('')}</div>`:''}
-   ${more.length?`<h3 class="myh">Other ${esc(r.grp.toLowerCase())}</h3><div class="card catlist">${more.map(o=>myOptRow(o,null,cur&&cur.id===o.id)).join('')}</div>`:''}
-   ${!cmp.length&&!rest.length?`<div class="card pad"><p style="margin:0"><b>No store price found for this item.</b></p><p class="muted" style="margin:6px 0 0">${r.custom&&x&&x.price>0?'It uses the price you typed: '+money(+x.price,2)+'.':'Add your own price, or look for it in the store inventory.'}</p></div>`:''}
-   ${hid?`<label class="catsw"><input type="checkbox" id="catShip" ${catShip?'checked':''}> Show ${hid} ship-only option${hid===1?'':'s'}</label>`:''}
-   ${(()=>{const n=myRemoved(r,only).length;return n?`<button type="button" class="linkb" id="mpRestore">${n} product${n===1?'':'s'} you removed · show</button>`:''})()}
-   ${L.length?'<p class="muted" style="font-size:13px">Tap a price to use it. ↗ opens the product on the store’s website. ✎ lets you update the price, add your own photo, or remove a product that’s wrong. “Receipt” is what you paid in the store; “website” prices can differ a little in the store.</p>':''}
-   <div class="split" style="margin-top:10px">${on?'<button type="button" class="btn line" id="mpOff">Take off the list</button><button type="button" class="btn" id="mpDone">Done</button>':`<button type="button" class="btn full" id="mpOn">${(()=>{const d=only?(cmp[0]||rest[0]):(cur||myDefault(r));return d?'Add to the list · '+esc(CAT_ST[d.s])+' '+money(catPrice(d),2):'Add to the list'})()}</button>`}</div>
-   ${r.custom||!CAT.byK[r.k]?'':'<button type="button" class="btn line full" id="mpAdd" style="margin-top:8px">📷 Add a product from the store…</button>'}
-   <button type="button" class="linkb" id="mpEdit" style="margin-top:6px">${r.custom?'Edit name, price and store…':'Search the store inventory for more…'}</button>`,()=>{
+  const dflt=only?bySt(only)[0]:(cur||myDefault(r));
+  openSheet(head(esc(r.n))+`<p class="muted" style="margin-top:0">${on?`<b>On ${esc(shListName(myCur()).replace(/’s list$/,'’s list').toLowerCase())}</b>`:'Not on the list'}${cur?` · ${esc(CAT_ST[cur.s])} ${money(catPrice(cur),2)}`:''}${others.length?` · <button type="button" class="linkbtn" id="mpAll">all ${others.length+1} stores</button>`:''}</p>
+   ${best&&stores.length>1?`<p class="mpbest">Cheapest ${esc(ref.lb?'per lb':'for '+myQtyTxt(ref))}: <b>${esc(CAT_ST[best.s])}</b> ${money(myNorm(best,ref),2)}</p>`:''}
+   ${stores.map(s=>{const S=bySt(s);return `<h3 class="myh mpst"><span class="stn s${s}">${esc(CAT_ST[s])}</span><small>${S.length} product${S.length===1?'':'s'}</small></h3><div class="card catlist">${S.map(o=>myOptRow(o,myNorm(o,ref)!=null?ref:null,cur&&cur.id===o.id,1)).join('')}</div>`}).join('')}
+   ${!L.length?`<div class="card pad"><p style="margin:0"><b>No store price yet.</b></p><p class="muted" style="margin:6px 0 0">${r.custom&&x&&x.price>0?'It uses the price you typed: '+money(+x.price,2)+'.':'Add the product you buy, with its store and price.'}</p></div>`:''}
+   ${hid?`<label class="catsw"><input type="checkbox" id="catShip" ${catShip?'checked':''}> Show ${hid} ship-only</label>`:''}
+   ${(()=>{const n=myRemoved(r,only).length;return n?`<button type="button" class="linkb" id="mpRestore">${n} removed · show</button>`:''})()}
+   ${L.length?'<p class="muted" style="font-size:13px">Tap a product to pick it. ✎ updates price or photos.</p>':''}
+   <div class="btnrow mpbtns">${on?'<button type="button" class="btn line" id="mpOff">Remove</button><button type="button" class="btn" id="mpDone">Done</button>':`<button type="button" class="btn full" id="mpOn">Add${dflt?' · '+esc(CAT_ST[dflt.s]):''}</button>`}</div>
+   <div class="btnrow mpbtns">${r.custom||!CAT.byK[r.k]?'':'<button type="button" class="btn line" id="mpAdd">+ Product</button>'}<button type="button" class="btn line" id="mpEdit">${r.custom?'Edit':'Search'}</button></div>`,()=>{
     const sh=$('#sheet');shQtyBind(sh);
     const s=$('#catShip');if(s)s.onchange=()=>{catShip=s.checked;myPriceSheet(r.key,only)};const ma=$('#mpAll');if(ma)ma.onclick=()=>myPriceSheet(r.key);
     sh.querySelectorAll('[data-moed]').forEach(b=>b.onclick=e=>{e.stopPropagation();myOptEdit(r.key,b.dataset.moed,only)});
@@ -4403,14 +4419,14 @@ function myPriceSheet(key,only){
     sh.querySelectorAll('[data-mopt]').forEach(b=>b.onclick=()=>{const o=catO(b.dataset.mopt),same=x&&(x.unit==='lb')===(o.per==='lb');myChoose(r,o,same?(+x.qty||1):1,null)});
     const off=$('#mpOff');if(off)off.onclick=()=>{closeSheet();myToggle(r.key)};
     const dn=$('#mpDone');if(dn)dn.onclick=()=>closeSheet();
-    const onB=$('#mpOn');if(onB)onB.onclick=()=>{if(!r.custom&&(only||!cur)){const o=only?(cmp[0]||rest[0]):myDefault(r);if(o){myChoose(r,o,1,null);return}}
+    const onB=$('#mpOn');if(onB)onB.onclick=()=>{if(!r.custom&&dflt&&(only||!cur)){myChoose(r,dflt,1,null);return}
       closeSheet();if(x){const c=myCur();shSave(d=>{const y=d.items.find(z=>z.id===x.id);if(y)y.pick=c})}else myToggle(r.key);toast(`${r.n} added to the list`)};
-    $('#mpEdit').onclick=()=>r.custom?shItemEdit(r.sid):catSearchSheet(r.grp||r.n);
+    $('#mpEdit').onclick=()=>r.custom?shItemEdit(r.sid):catSearchSheet(r.n);
     const ad=$('#mpAdd');if(ad)ad.onclick=()=>myAddProd(r.key,only);
   });
 }
 function myRemoved(r,only){if(r.custom||!CAT.byK[r.k])return [];const it=CAT.byK[r.k];return (r.prod?[r.prod]:it.o.map(catO)).filter(o=>o&&o.hid&&(!only||o.s===only))}
-const myFixSave=fn=>{shSave(d=>{d.invfix=d.invfix||{};for(const z of ['hide','edit','photo','noweb','add'])d.invfix[z]=d.invfix[z]||{};fn(d.invfix)});myApplyFix();myBuild()};
+const myFixSave=fn=>{shSave(d=>{d.invfix=d.invfix||{};for(const z of ['hide','edit','photo','noweb','add','items'])d.invfix[z]=d.invfix[z]||{};fn(d.invfix)});myApplyFix();myBuild()};
 /* Photo block used by the edit and add sheets. get() gives the current photo, set(p) stores the new one. */
 const phIds=p=>p?[p.id,...(p.more||[]).map(m=>m.id)]:[];
 const phList=p=>p?[{id:p.id,d:p.d,by:p.by},...(p.more||[])]:[];
@@ -4427,8 +4443,8 @@ function phBlock(get,set,lbl){
   const draw=()=>{const L=phList(get()),w=$('#oePh');if(!w)return;const all=L.map(x=>x.id).join(',');
     w.innerHTML=`<div class="phgrid">${L.length?L.map((x,i)=>`<div class="pht${i?'':' main'}"><button type="button" class="phb" data-phv="${esc(all)}" data-phi="${i}" data-phn="${esc(lbl())}" style="padding:0">${phImg(x,i?'':'big')}</button>
         <span class="phx">${i?`<button type="button" data-phmain="${i}" title="Make this the main photo" aria-label="Make this the main photo">★</button>`:''}<button type="button" data-phdel="${i}" aria-label="Remove this photo">×</button></span></div>`).join(''):'<div class="big">No photo yet</div>'}</div>
-     <div class="acts"><label class="btn line" style="cursor:pointer">📷 Take a photo<input type="file" accept="image/*" capture="environment" id="oePhCam" hidden></label>
-     <label class="btn line" style="cursor:pointer">🖼 Upload or attach<input type="file" accept="image/*" multiple id="oePhIn" hidden></label>
+     <div class="acts"><label class="btn line" style="cursor:pointer">📷 Camera<input type="file" accept="image/*" capture="environment" id="oePhCam" hidden></label>
+     <label class="btn line" style="cursor:pointer">🖼 Upload<input type="file" accept="image/*" multiple id="oePhIn" hidden></label>
      <small class="muted" id="oePhMsg">${L.length?`${L.length} photo${L.length===1?'':'s'} · main one taken ${esc(shFmt(L[0].d))}${L[0].by?' by '+esc(L[0].by):''}. ★ makes a photo the main one.`:'Shelf, package, label or price tag. You can also drag photos here or paste one.'}</small></div>`;
     for(const id of ['#oePhCam','#oePhIn']){const inp=$(id);inp.onchange=()=>{const fs=[...(inp.files||[])];inp.value='';add(fs)}}
     w.querySelectorAll('[data-phdel]').forEach(x=>x.onclick=()=>{const L2=phList(get());L2.splice(+x.dataset.phdel,1);set(phEntry(L2));draw()});
@@ -4454,8 +4470,8 @@ function myOptEdit(key,oid,only){
    ${hist.length?`<p class="muted" style="margin:6px 0;font-size:13px">Earlier prices: ${hist.slice(-4).reverse().map(h=>money(h.p,2)+' ('+esc(shFmt(h.d))+')').join(' · ')}</p>`:''}
    ${web?`<label class="catsw inl"><input type="checkbox" id="oeWeb" ${myNoWeb(o)?'':'checked'}> Keep the store website link (only if it shows this exact product)</label>`:''}
    <p class="muted" id="oeErr" style="margin:6px 0"></p>
-   <button type="button" class="btn full" id="oeSave">Save · checked in store today</button>
-   <div class="split" style="margin-top:8px">${E?'<button type="button" class="btn line" id="oeReset">Undo my edits</button>':''}<button type="button" class="btn line rmb" id="oeDel">${mineAdd?'Delete this product':'Remove from '+esc(r.n)}</button></div>
+   <button type="button" class="btn full" id="oeSave">Save</button><p class="muted" style="font-size:12.5px;margin:4px 0 0">Saving marks it as checked in store today.</p>
+   <div class="btnrow" style="margin-top:8px">${E?'<button type="button" class="btn line" id="oeReset">Undo edits</button>':''}<button type="button" class="btn line rmb" id="oeDel">${mineAdd?'Delete':'Remove'}</button></div>
    <p class="muted" style="font-size:13px">${mineAdd?'You added this product. Deleting it removes it and its photo on both phones.':`Removing hides this product from <b>${esc(r.n)}</b> on both phones. You can bring it back from the same list.`}</p>
    <button type="button" class="linkb" id="oeBack">‹ Back</button>`,()=>{
     const per=$('#oePer'),sz=()=>{const l=per.value==='lb';$('#oeSizeL').hidden=l;$('#oeUnitL').hidden=l};per.onchange=sz;sz();
@@ -4470,7 +4486,7 @@ function myOptEdit(key,oid,only){
       const x=SH.items.find(y=>y.optn&&y.optn.toLowerCase()===k);if(x)shSave(d=>{const y=d.items.find(z=>z.id===x.id);const oo=catO(oid);if(y&&oo){y.price=catLine(oo,+y.qty||1);y.note=oo.n.slice(0,300)}});
       toast('Product updated');back()};
     const rs=$('#oeReset');if(rs)rs.onclick=()=>{myFixSave(F=>{delete F.edit[k]});toast('Back to the store’s details');back()};
-    $('#oeDel').onclick=()=>{if(!arm){arm=true;$('#oeDel').textContent=mineAdd?'Tap again to delete':'Tap again to remove';return}
+    $('#oeDel').onclick=()=>{if(!arm){arm=true;$('#oeDel').textContent='Tap again';return}
       if(mineAdd){const ph=phIds(myPh(o));myFixSave(F=>{delete F.add[o.id.slice(1)];delete F.photo[k];delete F.edit[k]});ph.forEach(phDrop);toast('Product deleted');back();return}
       myFixSave(F=>{F.hide[k]=1});toast(`Removed from ${r.n}`,()=>{myFixSave(F=>{delete F.hide[k]});back()});back()};
   });
@@ -4520,9 +4536,26 @@ function myChoose(r,o,qty,unit){
   closeSheet();toast(`${r.n}: ${st} · ${money(v.price,2)}`,()=>shSave(d=>{if(before){const y=d.items.find(z=>z.id===before.id);if(y){for(const k of Object.keys(y))delete y[k];Object.assign(y,before)}}else d.items=d.items.filter(z=>z.mk!==r.key)}));
 }
 /* one-time: link the old list to the inventory, and keep this week's items ticked */
+/* v88: products now sit under one simple name ("Cheese, cheddar"). Move each list item to its new name,
+   joining items that now share a name (their weeks and purchases are kept). */
+function myMigrate4(){myBuild();const map={};
+  for(const x of SH.items){if(x.nw||!x.mk)continue;const r=myByKey[x.mk];if(r&&!r.added)continue;let k=null;
+    if(x.mk.startsWith('p:')){const o=myOpt(x);if(o&&CAT.byK[o.i])k=o.i}
+    else if(CAT.remap&&x.mk in CAT.remap){k=CAT.remap[x.mk];if(!k){const o=myOpt(x);k=o&&o.i}}
+    if(k&&CAT.byK[k])map[x.id]=k}
+  shSave(d=>{if(d.v4)return 'raw';d.v4=1;const by={};
+    for(const x of d.items)if(map[x.id])(by[map[x.id]]=by[map[x.id]]||[]).push(x);
+    for(const [k,L] of Object.entries(by)){const prim=d.items.find(y=>y.mk===k&&!map[y.id])||L[0],nm=(myByKey[k]&&myByKey[k].n)||CAT.byK[k].n;
+      prim.mk=k;prim.ck=k;prim.name=nm;prim.wk=prim.wk||{};
+      for(const x of L){if(x===prim)continue;for(const [w,e] of Object.entries(x.wk||{}))if(!prim.wk[w])prim.wk[w]=e;
+        for(const W of Object.values(d.weeks||{}))for(const bb of (W.buys||[]))if(bb.item===x.id)bb.item=prim.id;
+        (d.oldList=d.oldList||[]).push(x);d.items=d.items.filter(y=>y!==x)}}
+    return 'raw'});
+  myRows=null}
 function myMigrate(){
   if(SH&&!SH.failed&&!SH.v3){const old=SH.items.filter(x=>!x.optn&&!x.nw).map(x=>x.id);
     shSave(d=>{if(d.v3)return;d.v3=1;d.v2=1;const gone=d.items.filter(x=>!x.optn&&!x.nw);if(gone.length)d.oldList=(d.oldList||[]).concat(gone);d.items=d.items.filter(x=>x.optn||x.nw)});return}
+  if(SH&&!SH.failed&&SH.v2&&CAT&&!SH.v4){myMigrate4();return}
   if(!SH||SH.failed||SH.v2||!CAT)return;myBuild();
   const cur=myCur(),due=new Set(SH.items.filter(x=>shDue(x,cur)||shBuys(cur).some(b=>b.item===x.id)).map(x=>x.id)),used=new Set(SH.items.map(x=>x.mk).filter(Boolean)),link={};
   for(const x of SH.items){if(x.mk)continue;let k=null;
@@ -4530,6 +4563,59 @@ function myMigrate(){
     if(k&&!used.has(k)){used.add(k);link[x.id]=k}}
   shSave(d=>{if(d.v2)return;d.v2=1;const c=d.cur||cur;for(const x of d.items){if(link[x.id])x.mk=link[x.id];if(due.has(x.id)&&!x.pick)x.pick=c}});
 }
+/* Adding: find an item you already have, or create a new one with its store and price. Same window on both tabs. */
+function myAddSheet(q){
+  openSheet(head('Add an item')+`<input id="maQ" class="catq" type="search" placeholder="e.g. cheddar, plantains, dish soap" value="${esc(q||'')}" autocomplete="off">
+   <div id="maRes" class="catres"></div>`,()=>{
+    const inp=$('#maQ'),box=$('#maRes');
+    const draw=()=>{const t=inp.value.trim();if(!CAT){box.innerHTML=catWait();return}const rows=myBuild()||[];
+      if(!t){box.innerHTML='<p class="empty">Type what you need. If it isn’t here, you can create it.</p>';return}
+      const s0=myQ;myQ=t;let R=myFilter(rows);myQ=s0;const lo=t.toLowerCase();R=R.slice().sort((a,b)=>(b.n.toLowerCase().startsWith(lo))-(a.n.toLowerCase().startsWith(lo))).slice(0,30);
+      const ex=rows.some(r=>r.n.toLowerCase()===lo);
+      box.innerHTML=(R.length?`<div class="card catlist">${R.map(r=>{const on=myOn(myItemOf(r)),c=myCands(r);return `<button type="button" class="catit" data-mak="${esc(r.key)}"><span class="cn"><b>${esc(r.n)}</b><small>${c.length?c.length+' product'+(c.length===1?'':'s')+' · '+[...new Set(c.map(o=>CAT_ST[o.s]))].join(', '):'your own item'}</small></span><span class="cp">${on?'<small class="onl">✓ on list</small>':''}</span></button>`}).join('')}</div>`:'<p class="empty">Not in your list yet.</p>')
+        +(ex?'':`<button type="button" class="btn full" id="maNew" style="margin-top:10px">+ New item “${esc(t.length>24?t.slice(0,24)+'…':t)}”</button>`)
+        +`<button type="button" class="linkb" id="maWeb" style="margin-top:6px">Search store websites</button>`;
+      box.querySelectorAll('[data-mak]').forEach(x=>x.onclick=()=>myPriceSheet(x.dataset.mak));
+      const nw=$('#maNew');if(nw)nw.onclick=()=>myCreateItem(t);
+      $('#maWeb').onclick=()=>catSearchSheet(t)};
+    inp.oninput=draw;draw();setTimeout(()=>inp.focus(),60);
+    if(!CAT)catLoad().then(()=>{if($('#maQ'))draw()});
+  });
+}
+function myCreateItem(name){
+  let ph=null;const T0=myCur();
+  openSheet(head('New item')+`<p class="muted" style="margin-top:0">Give it a simple name, then add the product you buy: store, price and size.</p>
+   <div class="oeph" id="oePh"></div>
+   <div class="shform">
+   <label class="wide">Item name<input id="niName" maxlength="60" value="${esc((name||'').replace(/^./,c=>c.toUpperCase()))}" placeholder="e.g. Plantains"></label>
+   <label class="wide">Aisle<select id="niD">${MY_DEPTS.filter(d=>d!=='Cleaning & household').map(d=>`<option ${d==='Pantry'?'selected':''}>${esc(d)}</option>`).join('')}</select></label>
+   <label>Store<select id="apS">${MY_SORD.map(s=>`<option value="${s}">${esc(CAT_ST[s])}</option>`).join('')}</select></label>
+   <label>Price<input id="oePrice" inputmode="decimal" placeholder="0.00"></label>
+   <label class="wide">Product (name on the package)<input id="oeName" maxlength="120" placeholder="e.g. Organic plantain"></label>
+   <label>Sold<select id="oePer"><option value="each">by the package</option><option value="lb">by the pound</option></select></label>
+   <label id="oeSizeL">Size<input id="oeQ" inputmode="decimal" placeholder="e.g. 24"></label>
+   <label id="oeUnitL">Unit<select id="oeU">${['oz','fl oz','lb','ct'].map(x=>`<option>${x}</option>`).join('')}</select></label></div>
+   <label class="catsw inl"><input type="checkbox" id="apO" checked> USDA organic</label>
+   <label class="catsw inl"><input type="checkbox" id="niPick" checked> Put it on ${esc(shListName(T0).toLowerCase())}</label>
+   <p class="muted" id="oeErr" style="margin:6px 0"></p>
+   <button type="button" class="btn full" id="niSave">Create item</button>
+   <button type="button" class="linkb" id="oeBack">‹ Back</button>`,()=>{
+    const per=$('#oePer'),sz=()=>{const l=per.value==='lb';$('#oeSizeL').hidden=l;$('#oeUnitL').hidden=l};per.onchange=sz;sz();
+    $('#oeBack').onclick=()=>myAddSheet(name);
+    phBlock(()=>ph,p=>{const keep=phIds(p);phIds(ph).filter(i=>!keep.includes(i)).forEach(phDrop);ph=p},()=>$('#oeName').value||$('#niName').value)();
+    $('#niSave').onclick=()=>{const n=$('#niName').value.trim(),pn=$('#oeName').value.trim()||n,p=evalExpr($('#oePrice').value||'0'),l=per.value==='lb',qq=evalExpr($('#oeQ').value||'0'),s=$('#apS').value,dep=$('#niD').value;
+      if(!n){$('#oeErr').textContent='Give the item a name.';return}if(!(p>0)){$('#oeErr').textContent='Type the price.';return}
+      const rows=myBuild()||[];const same=rows.find(r=>r.n.toLowerCase()===n.toLowerCase());if(same){$('#oeErr').innerHTML='You already have this item. Use <b>+ Product</b> in it.';return}
+      const k=n.slice(0,60),pk=(s+'|'+pn.slice(0,120)).toLowerCase();if(CAT.byK[k]){$('#oeErr').textContent='That name is taken. Try another.';return}
+      const T=shToday(),id=Date.now().toString(36)+rid().slice(0,4),P=ph,sec=dep==='Toiletries'?'toiletries':dep==='Cleaning'?'cleaning':'grocery';
+      const rec={k,s,n:pn.slice(0,120),n0:pn.slice(0,120),p:Math.round(p*100)/100,per:l?'lb':'each',q:l?null:(qq>0?qq:null),u:l?null:$('#oeU').value,o:$('#apO').checked,d:T,d0:T,by:who()};
+      const pick=$('#niPick').checked;
+      myFixSave(F=>{F.items[k]={n:k,d:dep,sec};F.add[id]=clone(rec);if(P)F.photo[pk]=P});ph=null;
+      const r=myByKey[k],o=catO('U'+id);
+      if(pick&&r&&o){myChoose(r,o,1,null);toast(k+' created and added')}else{toast(k+' created');if(r)myPriceSheet(k);else closeSheet()}};
+  });
+}
+function myOpenCat(k){const it=CAT&&CAT.byK[k];if(!it)return;const L=catSorted(it,false),r=myRowFor(it,L[0]);myByKey[r.key]=myByKey[r.key]||r;myPriceSheet(r.key)}
 function myRowFor(it,o){const B=new Set(CAT.broad||[]),k=it.gen&&!B.has(it.k)?it.k:'p:'+o.s+'|'+o.n.toLowerCase();myBuild();
   return myByKey[k]||(k===it.k?{key:k,k:it.k,n:it.n.replace(/,\s*(other|extra virgin)$/i,''),sec:CAT_SEC[it.sec]||'food',usual:o}:{key:k,k:it.k,n:o.n,sec:CAT_SEC[it.sec]||'food',usual:o,prod:o,grp:it.gen?it.n:null})}
 
@@ -4605,7 +4691,7 @@ try{history.replaceState({t:'home'},'')}catch(e){}
 addEventListener('popstate',e=>{if($('#veil').classList.contains('open')){$('#veil').classList.remove('open')}tab=(e.state&&e.state.t)||'home';render();scrollTo(0,0)});
 
 document.querySelectorAll('#tbar [data-tb]').forEach(b=>{const t=b.dataset.tb;if(t!=='home'){const sv=document.querySelector(`#tabs button[data-t="${t}"] svg`);if(sv)b.querySelector('.ti').innerHTML=sv.outerHTML}
-  b.onclick=()=>{if(tab==='shop'&&(t==='log'||t==='find')){if(SH&&!SH.failed)shAddSheet(t==='find');return}if(t==='log'){quickLog();return}if(t==='find'){$('#findBtn').click();return}if(tab===t){scrollTo({top:0,behavior:'smooth'});return}go(t)}});
+  b.onclick=()=>{if(tab==='shop'&&(t==='log'||t==='find')){if(SH&&!SH.failed)myAddSheet('');return}if(t==='log'){quickLog();return}if(t==='find'){$('#findBtn').click();return}if(tab===t){scrollTo({top:0,behavior:'smooth'});return}go(t)}});
 $('#findTop').onclick=()=>$('#findBtn').click();
 /* ---------------- find ---------------- */
 $('#findBtn').onclick=()=>{
