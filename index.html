@@ -1640,7 +1640,7 @@ body.selecting .toast{bottom:calc(210px + env(safe-area-inset-bottom))!important
    (Or leave it empty and type it into the setup screen on each device.)
    ====================================================================== */
 const APP_KEY = '';
-const APP_VERSION = '95 · Dec 1, 2026';
+const APP_VERSION = '96 · Dec 1, 2026';
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3852,6 +3852,7 @@ function bindShop(){
   V.querySelectorAll('[data-catadd]').forEach(b=>b.onclick=()=>{const q=$('#lsQ');if(q){scrollTo(0,0);q.focus()}});
   V.querySelectorAll('[data-shnewwk]').forEach(b=>b.onclick=shNewWeekSheet);
   V.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>rcSheet(b.dataset.rc));
+  V.querySelectorAll('[data-rcsync]').forEach(b=>b.onclick=()=>rcSyncSheet());
   V.querySelectorAll('[data-shgocur]').forEach(b=>b.onclick=()=>shGoWeek(null));
   V.querySelectorAll('[data-shcopy]').forEach(b=>b.onclick=()=>shCopySheet());
   V.querySelectorAll('[data-shweeks]').forEach(b=>b.onclick=()=>shWeeksSheet());
@@ -4434,7 +4435,11 @@ function lsRow(it,byStore){
 /* ---- receipts you sent (typed in from photos): add what's missing to the week's list, with the right amounts, checked off */
 function rcWeek(d){const ks=[SH.cur,...Object.keys(SH.weeks||{})].filter(k=>shKD(k)<=d).sort();return ks.length?ks[ks.length-1]:SH.cur}
 function rcPending(){if(!CAT||!CAT.receipts||!SH)return [];const done=SH.rcpts||{},w=myCur();return CAT.receipts.filter(rc=>!done[rc.id]&&rcWeek(rc.d)===w)}
-function rcCards(){return rcPending().map(rc=>`<div class="card rccard"><span>🧾 <b>${esc(CAT_ST[rc.s])}</b> receipt · ${esc(shFmt(rc.d))} · ${money(rc.total,2)}<small>${rc.lines.length} products · add what’s missing and check them off</small></span><button type="button" class="btn" data-rc="${esc(rc.id)}">Review</button></div>`).join('')}
+function rcWeekRecs(){if(!CAT||!CAT.receipts||!SH)return [];const w=myCur();return CAT.receipts.filter(rc=>rcWeek(rc.d)===w)}
+function rcSyncNeeded(){const R=rcWeekRecs();if(!R.length)return false;const done=((SH.wksync||{})[myCur()]||[]);return R.some(rc=>!done.includes(rc.id))}
+function rcCards(){if(rcSyncNeeded()){const R=rcWeekRecs(),T=R.reduce((a,rc)=>a+rc.lines.reduce((s,l)=>s+l.paid,0)+(rc.extra||[]).reduce((s,x)=>s+x.amt,0),0);
+    return `<div class="card rccard"><span>🧾 <b>${R.length} receipt${R.length===1?'':'s'}</b> this week · ${money(T,2)}<small>Make this week’s list match them: what you bought, how much, and what you paid.</small></span><button type="button" class="btn" data-rcsync>Match</button></div>`}
+  return '';return rcPending().map(rc=>`<div class="card rccard"><span>🧾 <b>${esc(CAT_ST[rc.s])}</b> receipt · ${esc(shFmt(rc.d))} · ${money(rc.total,2)}<small>${rc.lines.length} products · add what’s missing and check them off</small></span><button type="button" class="btn" data-rc="${esc(rc.id)}">Review</button></div>`).join('')}
 function rcPlan(rc){myBuild();const w=myCur(),bought=y=>shBuys(w).some(b=>b.item===y.id),boughtDay=y=>shBuys(w).some(b=>b.item===y.id&&b.d===rc.d);
   return rc.lines.map(l=>{const o=catO(l.oid);if(!o)return {l,act:'none'};const it=CAT.byK[o.i],r=it&&(myByKey[it.k]||myRowFor(it,o));if(!r)return {l,o,act:'none'};myByKey[r.key]=myByKey[r.key]||r;
     const X=myItemsOf(r),same=X.find(y=>myIsOpt(y,o)&&myOn(y)),st=CAT_ST[o.s];
@@ -4461,6 +4466,41 @@ function rcSheet(id){const rc=(CAT.receipts||[]).find(z=>z.id===id);if(!rc)retur
         const S=new Set(d.stores||[]);for(const m of mk){if(m.fixb)continue;const s=(m.v||m.nn).store;if(s&&!S.has(s)){S.add(s);(d.stores=d.stores||[]).push(s)}}
         const W=shWeekData(d,w);for(const bb of buys)if(!W.buys.some(x=>x.item===bb.item&&x.rc===rc.id))W.buys.push(clone(bb));(d.rcpts=d.rcpts||{})[rc.id]=shToday()});
       closeSheet();toast(`Receipt added: ${n} product${n===1?'':'s'}`)};
+  })}
+/* Make the week's list exactly what the receipts say: each product once, with the amount and the price paid,
+   taxes and round-ups as their own lines, and (if you want) lines that are on no receipt taken off. */
+function rcSyncPlan(){myBuild();const w=myCur(),R=rcWeekRecs(),T={};
+  for(const rc of R)for(const l of rc.lines){const o=catO(l.oid);if(!o)continue;const k=o.id,t=T[k]||(T[k]={o,qty:0,paid:0,pcs:0,unit:l.unit,buys:[]});
+    t.qty=Math.round((t.qty+l.qty)*1000)/1000;t.paid=Math.round((t.paid+l.paid)*100)/100;if(l.pcs)t.pcs+=l.pcs;t.buys.push({d:rc.d,qty:l.qty,paid:l.paid,rc:rc.id,s:rc.s})}
+  const ex=[];for(const rc of R)for(const x of (rc.extra||[]))ex.push({name:x.name+' ('+shFmt(rc.d)+')',amt:x.amt,d:rc.d,rc:rc.id,s:rc.s});
+  const on=SH.items.filter(myOn),used=new Set(),rows=[];
+  for(const t of Object.values(T)){const it=CAT.byK[t.o.i],r=it&&(myByKey[it.k]||myRowFor(it,t.o));if(!r)continue;myByKey[r.key]=myByKey[r.key]||r;
+    const y=on.find(z=>!used.has(z.id)&&myIsOpt(z,t.o))||SH.items.find(z=>!used.has(z.id)&&myIsOpt(z,t.o));if(y)used.add(y.id);rows.push({t,r,y})}
+  const exIds=new Set(SH.items.filter(x=>x.rcx).map(x=>x.id));
+  const off=on.filter(x=>!used.has(x.id)&&!exIds.has(x.id));
+  return {w,R,rows,ex,off,total:Math.round((rows.reduce((a,x)=>a+x.t.paid,0)+ex.reduce((a,x)=>a+x.amt,0))*100)/100}}
+function rcSyncSheet(){const P=rcSyncPlan(),cur=SH.items.filter(myOn),curT=cur.reduce((a,x)=>a+(+x.price||0),0);
+  openSheet(head('Match this week to your receipts')+`<p class="muted" style="margin-top:0">${P.R.map(rc=>`${esc(CAT_ST[rc.s])} ${esc(shFmt(rc.d))} ${money(rc.total,2)}`).join(' · ')}</p>
+   <div class="card pad"><div class="r"><span>Receipts</span><b>${money(P.total,2)}</b></div><div class="r"><span>List now</span><span>${money(curT,2)}</span></div></div>
+   <p style="margin:10px 0 6px"><b>${P.rows.length}</b> products get the receipt’s amount and price and are checked off${P.ex.length?`, plus ${P.ex.map(x=>esc(x.name.replace(/ \(.*/,''))+' '+money(x.amt,2)).join(', ')}`:''}.</p>
+   ${P.off.length?`<label class="catsw"><input type="checkbox" id="rsOff" checked> Take off ${P.off.length} item${P.off.length===1?'':'s'} that ${P.off.length===1?'is':'are'} on no receipt (${money(P.off.reduce((a,x)=>a+(+x.price||0),0),2)})</label>
+     <p class="muted" style="font-size:12.5px;margin:2px 0 8px">${P.off.slice(0,12).map(x=>{const o=myOpt(x);return esc((o?o.n:x.name).slice(0,30))}).join(' · ')}${P.off.length>12?' …':''}</p>`:''}
+   <button type="button" class="btn full" id="rsGo">Match the list</button>`,()=>{
+    $('#rsGo').onclick=()=>{const offIds=$('#rsOff')&&$('#rsOff').checked?P.off.map(x=>x.id):[],w=P.w,mk=[],buys=[];
+      for(const p of P.rows){const o=p.t.o,st=CAT_ST[o.s],u=p.t.unit==='lb'?'lb':'each';
+        const v={store:st,ck:p.r.k,mk:p.r.key,opt:o.id,optn:o.s+'|'+(o.n0||o.n),price:p.t.paid,qty:p.t.qty,unit:u,note:o.n.slice(0,300),pick:w,name:p.r.n,pcs:p.t.pcs||undefined,lbt:p.t.pcs?1:undefined};
+        let id=p.y&&p.y.id,nn=null;if(!id){nn=Object.assign(myNew(p.r,o),v);id=nn.id}
+        mk.push({id,v,nn});for(const bb of p.t.buys)buys.push({id:rid(),item:id,name:p.r.n,sec:p.r.sec,d:bb.d,qty:bb.qty,unit:u,store:st,price:bb.paid,by:who(),rc:bb.rc})}
+      const exL=P.ex.map(x=>{const old=SH.items.find(y=>y.rcx===x.rc+'|'+x.name);return {id:old?old.id:rid(),x}});
+      for(const e of exL)buys.push({id:rid(),item:e.id,name:e.x.name,sec:'other',d:e.x.d,qty:1,unit:'each',store:CAT_ST[e.x.s],price:e.x.amt,by:who(),rc:e.x.rc});
+      const learn=P.rows.filter(p=>p.t.pcs&&p.t.unit==='lb').map(p=>[myOptKey(p.t.o),p.t.qty,p.t.pcs]);
+      shSave(d=>{for(const m of mk){let y=d.items.find(z=>z.id===m.id);if(!y){y=clone(m.nn);d.items.push(y)}const mv=y.store!==m.v.store;Object.assign(y,m.v);if(mv||y.ord==null)y.ord=shOrdFor(d,y)}
+        for(const e of exL){let y=d.items.find(z=>z.id===e.id);if(!y){y={id:e.id,nw:1,rcx:e.x.rc+'|'+e.x.name,sec:'other',every:1};d.items.push(y)}Object.assign(y,{name:e.x.name,store:CAT_ST[e.x.s],price:e.x.amt,qty:1,unit:'each',pick:w});if(y.ord==null)y.ord=shOrdFor(d,y)}
+        for(const z of d.items)if(offIds.includes(z.id))delete z.pick;
+        const W=shWeekData(d,w);W.buys=buys.map(clone);
+        d.rcpts=d.rcpts||{};for(const rc of P.R)d.rcpts[rc.id]=shToday();(d.wksync=d.wksync||{})[w]=P.R.map(rc=>rc.id);
+        d.ppw=d.ppw||{};for(const [k,lb,n] of learn)if(!d.ppw[k])d.ppw[k]={lb,n}});
+      closeSheet();toast('List matched to your receipts: '+money(P.total,2))};
   })}
 function lsHTML(){
   const w=shWk,bs=shBuys(w),T=shToday(),todaySet=new Set(bs.filter(b=>b.d===T).map(b=>b.item)),wkSet=new Set(bs.map(b=>b.item));
@@ -4507,14 +4547,14 @@ function myOpenItem(id){const x=SH.items.find(y=>y.id===id);if(!x)return;myBuild
   openSheet(head(esc(o.n))+`<p class="muted" style="margin-top:0"><span class="cs s${o.s}">${esc(CAT_ST[o.s])}</span> · ${esc(x.name)}</p>
    <div class="card catlist">${myOptRow(o,null,true,1)}</div>
    ${o.lbl?`<p class="muted" style="font-size:13px">🏷 ${esc(o.lbl)}</p>`:''}
-   ${pw?`<p class="muted" style="font-size:13px">One piece weighs about <b>${pw.lb.toFixed(2)} lb</b> ${pw.src==='you'?`(from ${pw.n} you weighed)`:'(estimate; it learns from your weights)'}.</p>`:''}
+   ${pw?`<p class="muted" style="font-size:13px">One piece weighs about <b>${pw.lb.toFixed(2)} lb</b> ${pw.src==='you'?`(from ${pw.n} you weighed)`:pw.src==='receipt'?'(from your receipt)':'(estimate; it learns from your weights)'}.</p>`:''}
    <div class="btnrow mpbtns"><button type="button" class="btn line" id="pdEdit">✎ Update</button><button type="button" class="btn line rmb" id="pdRm">Remove</button></div>
    <button type="button" class="btn line full" id="pdCmp">Compare all ${esc(x.name)}</button>`,()=>{
     $('#sheet').querySelectorAll('[data-mopt]').forEach(b=>b.onclick=()=>{});
     $('#sheet').querySelectorAll('[data-moed]').forEach(b=>b.onclick=e=>{e.stopPropagation();myOptEdit(key,o.id)});
     $('#pdEdit').onclick=()=>myOptEdit(key,o.id);$('#pdRm').onclick=()=>{closeSheet();lsRemove(x.id)};$('#pdCmp').onclick=()=>myPriceSheet(key)})}
 /* weight of one piece, for products sold by the pound: what you weighed, else an estimate */
-function lsPPW(o){if(!o||o.per!=='lb')return null;const L=SH&&SH.ppw&&SH.ppw[myOptKey(o)];if(L&&L.n>0&&L.lb>0)return {lb:L.lb/L.n,n:L.n,src:'you'};return o.ppw?{lb:o.ppw,src:'est'}:null}
+function lsPPW(o){if(!o||o.per!=='lb')return null;if(o.ppwr&&!(SH&&SH.ppw&&SH.ppw[myOptKey(o)]))return {lb:o.ppwr,src:'receipt'};const L=SH&&SH.ppw&&SH.ppw[myOptKey(o)];if(L&&L.n>0&&L.lb>0)return {lb:L.lb/L.n,n:L.n,src:'you'};return o.ppw?{lb:o.ppw,src:'est'}:null}
 /* One window for an item, used everywhere (Choose items, the week's list, search, adding):
    each store, then each brand and size at that store. */
 const MY_SORD=['W','H','M','T','F'];
