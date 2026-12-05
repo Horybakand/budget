@@ -1575,6 +1575,7 @@ body.selecting .toast{bottom:calc(210px + env(safe-area-inset-bottom))!important
 .lsstep button{border:0;background:none;width:30px;height:26px;min-height:0;padding:0;font-size:17px;font-weight:700;color:var(--greenD);line-height:1}
 .lsstep button:disabled{color:var(--mute);opacity:.4}
 .lsr .lsn{font-size:13px}
+.lspcs{font-weight:800;min-width:4.4em;text-align:center}.lslb{border:0;background:none;font-size:11.5px;color:var(--muted);text-decoration:underline dotted;padding:2px 0;cursor:text}
 .lsqbox{position:relative;margin-bottom:8px}.lsqbox input{width:100%;box-sizing:border-box;padding:11px 38px 11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:16px;color:var(--ink)}.lsqx{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:16px;color:var(--muted);padding:6px 8px}
 .lsadd{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.lsadd:last-child{border-bottom:0}.lsadd.on{background:color-mix(in srgb,#2fae7a 9%,var(--card))}.lsadn{flex:1;min-width:0;font-size:14px}.lsadn i{font-style:normal;color:var(--muted);font-size:13px}.lsadn small{display:block;color:var(--muted);font-size:12px}.lsadn .cs{margin-right:4px}.lsadp{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.lsadp small{font-size:11px;color:var(--muted)}.lsadp .btn{padding:5px 10px;min-height:0;font-size:13px;white-space:nowrap}
 .lscat{color:var(--muted)}.lspc{margin-top:4px}.lspc button{width:26px;height:22px;font-size:15px}.lspn{font-size:12px;font-weight:700;min-width:4.6em;text-align:center;color:var(--ink)}
@@ -1640,7 +1641,7 @@ body.selecting .toast{bottom:calc(210px + env(safe-area-inset-bottom))!important
    (Or leave it empty and type it into the setup screen on each device.)
    ====================================================================== */
 const APP_KEY = '';
-const APP_VERSION = '97 · Dec 5, 2026';
+const APP_VERSION = '98 · Dec 5, 2026';
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3746,7 +3747,7 @@ function shWeekFoot(){const w=myCur(),T=shToday(),cur=SH.cur;
 /* ---- moving between weeks ---- */
 const shDays=(a,b)=>Math.round((new Date(shKD(b)+'T12:00:00')-new Date(shKD(a)+'T12:00:00'))/864e5);
 function shPlannedKeys(){const s=new Set();for(const x of SH.items)for(const w of Object.keys(x.wk||{}))s.add(w);if(shVW)s.add(shVW);return s}
-function shAllWeeks(){const cur=SH.cur,s=new Set([cur,...Object.keys(SH.weeks||{}),...shPlannedKeys()]);
+function shAllWeeks(){const cur=SH.cur,s=new Set([cur,...Object.keys(SH.weeks||{}),...shPlannedKeys()]);try{for(const r of (CAT&&CAT.receipts)||[])if(shKD(r.d)>=shAdd(shKD(cur),-56))s.add(rcWeek(r.d))}catch(e){}
   for(let n=1;n<=26;n++)s.add(shAdd(shSat(cur),7*n));return [...s].sort()}
 function shPicksOf(W){let n=0,t=0;for(const x of SH.items){const e=x.wk&&x.wk[W];if(e){n++;t+=+e.price||0}}return {n,t}}
 function shWkShort(W){const cur=SH&&SH.cur,Wd=SH&&SH.weeks&&SH.weeks[W];const old=W<cur&&Wd&&Wd.end,a=old?shKD(W):shSat(W);
@@ -3839,7 +3840,7 @@ function bindShop(){
   const st=$('#shTop'),b0=document.querySelector('.bar0');if(st&&b0)st.style.top=b0.offsetHeight+'px';
   V.querySelectorAll('[data-shk]').forEach(b=>b.onclick=e=>{e.stopPropagation();shToggle(b.dataset.shk)});
   V.querySelectorAll('[data-lsq]').forEach(b=>b.onclick=e=>{e.stopPropagation();lsQty(b.dataset.lsi,b.dataset.lsq==='+'?1:-1)});
-  V.querySelectorAll('[data-lsp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.lsi,x=SH.items.find(y=>y.id===id);if(!x)return;const n=Math.max(0,(+x.pcs||0)+(b.dataset.lsp==='+'?1:-1)),o=myOpt(x),pw=lsPPW(o),lb=pw&&n?Math.max(.01,Math.round(n*pw.lb*100)/100):null;
+  V.querySelectorAll('[data-lsp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.lsi,x=SH.items.find(y=>y.id===id);if(!x)return;const o=myOpt(x),pw=lsPPW(o),c0=+x.pcs||(o&&o.pc&&pw?Math.max(1,Math.round((+x.qty||pw.lb)/pw.lb)):0),n=Math.max(o&&o.pc?1:0,c0+(b.dataset.lsp==='+'?1:-1)),lb=pw&&n?Math.max(.01,Math.round(n*pw.lb*100)/100):null;
     shSave(d=>{const y=d.items.find(z=>z.id===id);if(!y)return;if(n)y.pcs=n;else delete y.pcs;if(lb){y.qty=lb;y.price=catLine(o,lb);y.lbt=0}});render()});
   V.querySelectorAll('[data-lsx]').forEach(b=>b.onclick=e=>{e.stopPropagation();lsRemove(b.dataset.lsx)});
   V.querySelectorAll('[data-lsset]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.lsset,x=SH.items.find(y=>y.id===id);if(!x)return;const U=myUnit(x);
@@ -4420,11 +4421,11 @@ function lsSearchHTML(q){if(!CAT)return '<p class="empty">Loading products…</p
   let h='';
   if(onHit.length)h+=`<h3 class="myh">On ${esc(shListName(myCur()).toLowerCase())} (${onHit.length})</h3><div class="card shcard">${onHit.map(x=>lsRow(x,false)).join('')}</div>`;
   h+=`<h3 class="myh">Add to the list${R.length?` <small class="muted">${H.length>50?'top 50 of '+H.length:R.length}</small>`:''}</h3>`;
-  h+=R.length?`<div class="card catlist">${R.map(e=>{const o=e.o,on=o&&onIds.has(o.id);return `<div class="lsadd${on?' on':''}">${o?phBtn(o):''}<div class="lsadn">${o?`<span class="cs s${o.s}">${esc(CAT_ST[o.s])}</span>`:''}<b>${esc(e.n)}</b> <i>- ${esc(e.r.n)}</i><small>${o?esc([o.per==='lb'?'per lb':catSize(o),catTags?'':''].filter(Boolean).join(' · ')):'your own item'}</small></div><div class="lsadp">${o?`<b>${money(catPrice(o),2)}</b>${o.per==='lb'?'<small>/lb</small>':''}`:''}<button type="button" class="btn${on?' line':''}" data-lsadd="${o?esc(o.id):''}" data-lsrow="${esc(e.r.key)}">${on?'+1 more':'+ Add'}</button></div></div>`}).join('')}</div>`:'<p class="empty">No product matches.</p>';
+  h+=R.length?`<div class="card catlist">${R.map(e=>{const o=e.o,on=o&&onIds.has(o.id);return `<div class="lsadd${on?' on':''}">${o?phBtn(o):''}<div class="lsadn">${o?`<span class="cs s${o.s}">${esc(CAT_ST[o.s])}</span>`:''}<b>${esc(e.n)}</b> <i>- ${esc(e.r.n)}</i><small>${o?esc([o.per==='lb'?'per lb':catSize(o),catTags?'':''].filter(Boolean).join(' · ')):'your own item'}</small></div><div class="lsadp">${o?`${o.pc&&lsPPW(o)?`<b>≈${money(catPrice(o)*lsPPW(o).lb,2)}</b><small>each · ${money(catPrice(o),2)}/lb</small>`:`<b>${money(catPrice(o),2)}</b>${o.per==='lb'?'<small>/lb</small>':''}`}`:''}<button type="button" class="btn${on?' line':''}" data-lsadd="${o?esc(o.id):''}" data-lsrow="${esc(e.r.key)}">${on?'+1 more':'+ Add'}</button></div></div>`}).join('')}</div>`:'<p class="empty">No product matches.</p>';
   h+=`<button type="button" class="btn line full" data-lsnew style="margin-top:10px">+ New product “${esc(q.trim().slice(0,24))}”</button><button type="button" class="linkb" data-lsweb style="margin-top:4px">Search store websites</button>`;
   return h}
 function lsAddProd(key,oid){const r=myByKey[key];if(!r)return;if(r.custom||!oid){myToggle(key);return}const o=catO(oid);if(!o)return;
-  const y=myItemsOf(r).find(z=>myIsOpt(z,o)&&myOn(z));if(y){lsQty(y.id,1);toast(`${o.n}: one more`);return}
+  const y=myItemsOf(r).find(z=>myIsOpt(z,o)&&myOn(z));if(y){const pw=o.pc&&lsPPW(o);if(pw){const n=(+y.pcs||Math.max(1,Math.round((+y.qty||pw.lb)/pw.lb)))+1,lb=Math.round(n*pw.lb*100)/100;shSave(d=>{const z=d.items.find(t=>t.id===y.id);if(z){z.pcs=n;z.qty=lb;z.price=catLine(o,lb);z.lbt=0}});render()}else lsQty(y.id,1);toast(`${oN(o)}: one more`);return}
   myChoose(r,o,1,null,null,'add')}
 function lsRow(it,byStore){
   const T=shToday(),all=shBuys(shWk).filter(b=>b.item===it.id).sort((a,b)=>a.d.localeCompare(b.d)),had=all.length>0,got=had;
@@ -4433,9 +4434,11 @@ function lsRow(it,byStore){
     sub.push('✓ '+Object.entries(byDay).map(([d,L])=>`${d===T?'Today':(shFmt(d,{weekday:'short'})+' '+(+d.slice(8,10)))} ${L.map(b=>shUnitTxt(b.qty,b.unit)).join(' + ')}`).join(' · '))}
   const prod=o?oN(o):(it.note||''),U=myUnit(it);
   const price=U.p>0?`<span class="lsp"><b>${money(U.p,2)}</b>${U.q?`<small>${U.q==='/lb'?'/lb':' / '+esc(U.q)}</small>`:''}</span>`:'<span class="lsp none">no price</span>';
-  return `<div class="shrow lsrow${got?' got':''}${had&&!got?' had':''}" data-shi="${esc(it.id)}" data-flip="s${esc(it.id)}"><button type="button" class="shchk" data-shk="${esc(it.id)}" aria-pressed="${got}" aria-label="${got?'Bought this week. Tap to undo':'Mark as bought'}">${got?'✓':''}</button>${o?phBtn(o,it.name):''}<button type="button" class="shn" data-lso="${esc(it.id)}"><b>${esc(prod||it.name)}</b>${prod&&prod!==it.name?`<small class="lscat">${esc(it.name)}</small>`:''}${!byStore&&it.store?`<small class="lst">${esc(it.store)}</small>`:''}${sub.length?`<small class="stamp">${esc(sub.join(' '))}</small>`:''}</button><div class="lsr"><span class="lstop">${price}<button type="button" class="lsx" data-lsx="${esc(it.id)}" aria-label="Remove from the list">✕</button></span><span class="lsstep"><button type="button" data-lsq="-" data-lsi="${esc(it.id)}" aria-label="Less" ${U.n-U.step<U.step-1e-9?'disabled':''}>−</button><button type="button" class="lsn" data-lsset="${esc(it.id)}" aria-label="Type the amount">${esc(myQtyLbl(U))}</button><button type="button" data-lsq="+" data-lsi="${esc(it.id)}" aria-label="More">+</button></span>${U.lb?`<span class="lsstep lspc"><button type="button" data-lsp="-" data-lsi="${esc(it.id)}" aria-label="Fewer pieces" ${(+it.pcs||0)<1?'disabled':''}>−</button><span class="lspn">${+it.pcs?esc(+it.pcs)+(+it.pcs===1?' piece':' pieces'):'pieces'}</span><button type="button" data-lsp="+" data-lsi="${esc(it.id)}" aria-label="More pieces">+</button></span>`:''}${U.tot>0&&U.n!==1?`<small class="lstot">${money(U.tot,2)}</small>`:''}</div></div>`}
+  const pw=o&&o.pc?lsPPW(o):null,pcN=pw?Math.max(1,+it.pcs||Math.round((+it.qty||pw.lb)/pw.lb)):0;
+  const steps=pw?`<span class="lsstep"><button type="button" data-lsp="-" data-lsi="${esc(it.id)}" aria-label="One piece less" ${pcN<=1?'disabled':''}>−</button><span class="lsn lspcs">${pcN} ${pcN===1?'piece':'pieces'}</span><button type="button" data-lsp="+" data-lsi="${esc(it.id)}" aria-label="One piece more">+</button></span><button type="button" class="lslb" data-lsset="${esc(it.id)}" aria-label="Type the weight from the scale">≈ ${(+it.qty||pcN*pw.lb).toFixed(2)} lb</button>`:`<span class="lsstep"><button type="button" data-lsq="-" data-lsi="${esc(it.id)}" aria-label="Less" ${U.n-U.step<U.step-1e-9?'disabled':''}>−</button><button type="button" class="lsn" data-lsset="${esc(it.id)}" aria-label="Type the amount">${esc(myQtyLbl(U))}</button><button type="button" data-lsq="+" data-lsi="${esc(it.id)}" aria-label="More">+</button></span>${U.lb?`<span class="lsstep lspc"><button type="button" data-lsp="-" data-lsi="${esc(it.id)}" aria-label="Fewer pieces" ${(+it.pcs||0)<1?'disabled':''}>−</button><span class="lspn">${+it.pcs?esc(+it.pcs)+(+it.pcs===1?' piece':' pieces'):'pieces'}</span><button type="button" data-lsp="+" data-lsi="${esc(it.id)}" aria-label="More pieces">+</button></span>`:''}`;
+  return `<div class="shrow lsrow${got?' got':''}${had&&!got?' had':''}" data-shi="${esc(it.id)}" data-flip="s${esc(it.id)}"><button type="button" class="shchk" data-shk="${esc(it.id)}" aria-pressed="${got}" aria-label="${got?'Bought this week. Tap to undo':'Mark as bought'}">${got?'✓':''}</button>${o?phBtn(o,it.name):''}<button type="button" class="shn" data-lso="${esc(it.id)}"><b>${esc(prod||it.name)}</b>${prod&&prod!==it.name?`<small class="lscat">${esc(it.name)}</small>`:''}${!byStore&&it.store?`<small class="lst">${esc(it.store)}</small>`:''}${sub.length?`<small class="stamp">${esc(sub.join(' '))}</small>`:''}</button><div class="lsr"><span class="lstop">${price}<button type="button" class="lsx" data-lsx="${esc(it.id)}" aria-label="Remove from the list">✕</button></span>${steps}${U.tot>0&&U.n!==1?`<small class="lstot">${money(U.tot,2)}</small>`:''}</div></div>`}
 /* ---- receipts you sent (typed in from photos): add what's missing to the week's list, with the right amounts, checked off */
-function rcWeek(d){const ks=[SH.cur,...Object.keys(SH.weeks||{})].filter(k=>shKD(k)<=d).sort();return ks.length?ks[ks.length-1]:SH.cur}
+function rcWeek(d){const sat=shSat(d),ks=[SH.cur,...Object.keys(SH.weeks||{})].filter(k=>shKD(k)<=d).sort(),k=ks.length?ks[ks.length-1]:'';return k&&shKD(k)>=sat?k:sat}
 function rcPending(){if(!CAT||!CAT.receipts||!SH)return [];const done=SH.rcpts||{},w=myCur();return CAT.receipts.filter(rc=>!done[rc.id]&&rcWeek(rc.d)===w)}
 function rcWeekRecs(){if(!CAT||!CAT.receipts||!SH)return [];const w=myCur();return CAT.receipts.filter(rc=>rcWeek(rc.d)===w)}
 function rcSyncNeeded(){const R=rcWeekRecs();if(!R.length)return false;const done=((SH.wksync||{})[myCur()]||[]);return R.some(rc=>!done.includes(rc.id))}
@@ -4473,7 +4476,7 @@ function rcSheet(id){const rc=(CAT.receipts||[]).find(z=>z.id===id);if(!rc)retur
    taxes and round-ups as their own lines, and (if you want) lines that are on no receipt taken off. */
 function rcSyncPlan(){myBuild();const w=myCur(),R=rcWeekRecs(),T={};
   for(const rc of R)for(const l of rc.lines){const o=catO(l.oid);if(!o)continue;const k=o.id,t=T[k]||(T[k]={o,qty:0,paid:0,pcs:0,unit:l.unit,buys:[]});
-    t.qty=Math.round((t.qty+l.qty)*1000)/1000;t.paid=Math.round((t.paid+l.paid)*100)/100;if(l.pcs)t.pcs+=l.pcs;t.buys.push({d:rc.d,qty:l.qty,paid:l.paid,rc:rc.id,s:rc.s})}
+    t.qty=Math.round((t.qty+l.qty)*1000)/1000;t.paid=Math.round((t.paid+l.paid)*100)/100;if(l.pcs){t.pcs+=l.pcs;t.real=1}else if(o.pc&&l.unit==='lb'){const pw=lsPPW(o);if(pw)t.pcs+=Math.max(1,Math.round(l.qty/pw.lb))}t.buys.push({d:rc.d,qty:l.qty,paid:l.paid,rc:rc.id,s:rc.s})}
   const ex=[];for(const rc of R)for(const x of (rc.extra||[]))ex.push({name:x.name+' ('+shFmt(rc.d)+')',amt:x.amt,d:rc.d,rc:rc.id,s:rc.s});
   const on=SH.items.filter(myOn),used=new Set(),rows=[];
   for(const t of Object.values(T)){const it=CAT.byK[t.o.i],r=it&&(myByKey[it.k]||myRowFor(it,t.o));if(!r)continue;myByKey[r.key]=myByKey[r.key]||r;
@@ -4490,12 +4493,12 @@ function rcSyncSheet(){const P=rcSyncPlan(),cur=SH.items.filter(myOn),curT=cur.r
    <button type="button" class="btn full" id="rsGo">Match the list</button>`,()=>{
     $('#rsGo').onclick=()=>{const offIds=$('#rsOff')&&$('#rsOff').checked?P.off.map(x=>x.id):[],w=P.w,mk=[],buys=[];
       for(const p of P.rows){const o=p.t.o,st=CAT_ST[o.s],u=p.t.unit==='lb'?'lb':'each';
-        const v={store:st,ck:p.r.k,mk:p.r.key,opt:o.id,optn:o.s+'|'+(o.n0||o.n),price:p.t.paid,qty:p.t.qty,unit:u,note:o.n.slice(0,300),pick:w,name:p.r.n,pcs:p.t.pcs||undefined,lbt:p.t.pcs?1:undefined};
+        const v={store:st,ck:p.r.k,mk:p.r.key,opt:o.id,optn:o.s+'|'+(o.n0||o.n),price:p.t.paid,qty:p.t.qty,unit:u,note:o.n.slice(0,300),pick:w,name:p.r.n,pcs:p.t.pcs||undefined,lbt:p.t.real?1:undefined};
         let id=p.y&&p.y.id,nn=null;if(!id){nn=Object.assign(myNew(p.r,o),v);id=nn.id}
         mk.push({id,v,nn});for(const bb of p.t.buys)buys.push({id:rid(),item:id,name:p.r.n,sec:p.r.sec,d:bb.d,qty:bb.qty,unit:u,store:st,price:bb.paid,by:who(),rc:bb.rc})}
       const exL=P.ex.map(x=>{const old=SH.items.find(y=>y.rcx===x.rc+'|'+x.name);return {id:old?old.id:rid(),x}});
       for(const e of exL)buys.push({id:rid(),item:e.id,name:e.x.name,sec:'other',d:e.x.d,qty:1,unit:'each',store:CAT_ST[e.x.s],price:e.x.amt,by:who(),rc:e.x.rc});
-      const learn=P.rows.filter(p=>p.t.pcs&&p.t.unit==='lb').map(p=>[myOptKey(p.t.o),p.t.qty,p.t.pcs]);
+      const learn=P.rows.filter(p=>p.t.real&&p.t.pcs&&p.t.unit==='lb').map(p=>[myOptKey(p.t.o),p.t.qty,p.t.pcs]);
       shSave(d=>{for(const m of mk){let y=d.items.find(z=>z.id===m.id);if(!y){y=clone(m.nn);d.items.push(y)}const mv=y.store!==m.v.store;Object.assign(y,m.v);if(mv||y.ord==null)y.ord=shOrdFor(d,y)}
         for(const e of exL){let y=d.items.find(z=>z.id===e.id);if(!y){y={id:e.id,nw:1,rcx:e.x.rc+'|'+e.x.name,sec:'other',every:1};d.items.push(y)}Object.assign(y,{name:e.x.name,store:CAT_ST[e.x.s],price:e.x.amt,qty:1,unit:'each',pick:w});if(y.ord==null)y.ord=shOrdFor(d,y)}
         for(const z of d.items)if(offIds.includes(z.id))delete z.pick;
@@ -4549,7 +4552,7 @@ function myOpenItem(id){const x=SH.items.find(y=>y.id===id);if(!x)return;myBuild
   openSheet(head(esc(oN(o)))+`<p class="muted" style="margin-top:0"><span class="cs s${o.s}">${esc(CAT_ST[o.s])}</span> · ${esc(x.name)}</p>
    <div class="card catlist">${myOptRow(o,null,true,1)}</div>
    ${o.lbl?`<p class="muted" style="font-size:13px">🏷 ${esc(o.lbl)}</p>`:''}
-   ${pw?`<p class="muted" style="font-size:13px">One piece weighs about <b>${pw.lb.toFixed(2)} lb</b> ${pw.src==='you'?`(from ${pw.n} you weighed)`:pw.src==='receipt'?'(from your receipt)':'(estimate; it learns from your weights)'}.</p>`:''}
+   ${pw?`<p class="muted" style="font-size:13px">One piece weighs about <b>${pw.lb.toFixed(2)} lb</b>, so about <b>${money(catPrice(o)*pw.lb,2)} each</b> at ${money(catPrice(o),2)}/lb ${pw.src==='you'?`(from ${pw.n} you weighed)`:pw.src==='receipt'?'(from your receipt)':'(estimate; it learns from your weights)'}.</p>`:''}
    <div class="btnrow mpbtns"><button type="button" class="btn line" id="pdEdit">✎ Update</button><button type="button" class="btn line rmb" id="pdRm">Remove</button></div>
    <button type="button" class="btn line full" id="pdCmp">Compare all ${esc(x.name)}</button>`,()=>{
     $('#sheet').querySelectorAll('[data-mopt]').forEach(b=>b.onclick=()=>{});
@@ -4699,8 +4702,8 @@ function myRestoreSheet(key,only){
 /* Tapping a product in the item window puts it on (or takes it off) the week's list.
    Several products of one item can be on the same list. */
 function myChoose(r,o,qty,unit,stay,mode){
-  if(!o)return;const st=CAT_ST[o.s],cur=myCur(),u=o.per==='lb'?'lb':'each',X=myItemsOf(r),y0=X.find(y=>myIsOpt(y,o));
-  const v={store:st,ck:r.k||null,opt:o.id,optn:o.s+'|'+(o.n0||o.n),price:catLine(o,qty),qty,unit:u,note:o.n.slice(0,300),pick:cur,name:r.n,pcs:undefined};
+  if(!o)return;const pw0=o.pc&&o.per==='lb'?lsPPW(o):null;if(pw0&&qty===1)qty=Math.round(pw0.lb*100)/100;const st=CAT_ST[o.s],cur=myCur(),u=o.per==='lb'?'lb':'each',X=myItemsOf(r),y0=X.find(y=>myIsOpt(y,o));
+  const v={store:st,ck:r.k||null,opt:o.id,optn:o.s+'|'+(o.n0||o.n),price:catLine(o,qty),qty,unit:u,note:o.n.slice(0,300),pick:cur,name:r.n,pcs:pw0?1:undefined};
   const others=X.filter(y=>myOn(y)&&!myIsOpt(y,o));
   if(!y0||!myOn(y0)){if(!mode&&others.length&&!r.custom){myAddOrReplace(r,o,qty,unit,stay,others);return}
     if(mode&&mode.startsWith('rep:')){const id=mode.slice(4),y=X.find(z=>z.id===id);if(y){const keep=(y.unit==='lb')===(u==='lb'),q=keep?(+y.qty||1):1;
