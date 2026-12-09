@@ -1641,7 +1641,7 @@ body.selecting .toast{bottom:calc(210px + env(safe-area-inset-bottom))!important
    (Or leave it empty and type it into the setup screen on each device.)
    ====================================================================== */
 const APP_KEY = '';
-const APP_VERSION = '98 · Dec 5, 2026';
+const APP_VERSION = '100 · Dec 8, 2026';
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -4287,7 +4287,7 @@ setTimeout(()=>{new MutationObserver(()=>phFill()).observe(document.body,{childL
       v.querySelectorAll('.phnav').forEach(x=>x.onclick=ev=>{ev.stopPropagation();i=(i+(x.classList.contains('l')?-1:1)+ids.length)%ids.length;show()})};
     v.onclick=()=>v.remove();document.body.appendChild(v);show()},true)},0);
 let myFixSig=null;
-function myApplyFix(){if(!CAT)return;const F=(SH&&SH.invfix)||{},sig=JSON.stringify(F);if(sig===myFixSig)return;myFixSig=sig;
+function myApplyFix(){if(!CAT)return;stSync();const F=(SH&&SH.invfix)||{},sig=JSON.stringify(F);if(sig===myFixSig)return;myFixSig=sig;
   for(const id of (CAT._ua||[])){const o=CAT.opts[id],it=o&&CAT.byK[o.ik];if(it)it.o=it.o.filter(z=>z!==id);if(o&&o.eqk){const w=myIdx()[o.eqk];if(w&&w.eq)w.eq=w.eq.filter(z=>z!==id)}delete CAT.opts[id]}CAT._ua=[];CAT.byN=null;
   for(const k of (CAT._ui||[])){const it=CAT.byK[k];if(it&&!it.o.length){CAT.items=CAT.items.filter(z=>z!==it);delete CAT.byK[k]}}CAT._ui=[];
   for(const [k,u] of Object.entries(F.items||{})){if(CAT.byK[k])continue;const it={k,n:u.n,d:u.d||'Other',gen:true,o:[],sec:u.sec||'grocery',mine:1};CAT.items.push(it);CAT.byK[k]=it;CAT._ui.push(k)}
@@ -4435,10 +4435,10 @@ function lsRow(it,byStore){
   const prod=o?oN(o):(it.note||''),U=myUnit(it);
   const price=U.p>0?`<span class="lsp"><b>${money(U.p,2)}</b>${U.q?`<small>${U.q==='/lb'?'/lb':' / '+esc(U.q)}</small>`:''}</span>`:'<span class="lsp none">no price</span>';
   const pw=o&&o.pc?lsPPW(o):null,pcN=pw?Math.max(1,+it.pcs||Math.round((+it.qty||pw.lb)/pw.lb)):0;
-  const steps=pw?`<span class="lsstep"><button type="button" data-lsp="-" data-lsi="${esc(it.id)}" aria-label="One piece less" ${pcN<=1?'disabled':''}>−</button><span class="lsn lspcs">${pcN} ${pcN===1?'piece':'pieces'}</span><button type="button" data-lsp="+" data-lsi="${esc(it.id)}" aria-label="One piece more">+</button></span><button type="button" class="lslb" data-lsset="${esc(it.id)}" aria-label="Type the weight from the scale">≈ ${(+it.qty||pcN*pw.lb).toFixed(2)} lb</button>`:`<span class="lsstep"><button type="button" data-lsq="-" data-lsi="${esc(it.id)}" aria-label="Less" ${U.n-U.step<U.step-1e-9?'disabled':''}>−</button><button type="button" class="lsn" data-lsset="${esc(it.id)}" aria-label="Type the amount">${esc(myQtyLbl(U))}</button><button type="button" data-lsq="+" data-lsi="${esc(it.id)}" aria-label="More">+</button></span>${U.lb?`<span class="lsstep lspc"><button type="button" data-lsp="-" data-lsi="${esc(it.id)}" aria-label="Fewer pieces" ${(+it.pcs||0)<1?'disabled':''}>−</button><span class="lspn">${+it.pcs?esc(+it.pcs)+(+it.pcs===1?' piece':' pieces'):'pieces'}</span><button type="button" data-lsp="+" data-lsi="${esc(it.id)}" aria-label="More pieces">+</button></span>`:''}`;
+  const steps=pw?`<span class="lsstep"><button type="button" data-lsp="-" data-lsi="${esc(it.id)}" aria-label="One piece less" ${pcN<=1?'disabled':''}>−</button><span class="lsn lspcs">${pcN} ${pcW(o,pcN)}</span><button type="button" data-lsp="+" data-lsi="${esc(it.id)}" aria-label="One piece more">+</button></span><button type="button" class="lslb" data-lsset="${esc(it.id)}" aria-label="Type the weight from the scale">≈ ${(+it.qty||pcN*pw.lb).toFixed(2)} lb</button>`:`<span class="lsstep"><button type="button" data-lsq="-" data-lsi="${esc(it.id)}" aria-label="Less" ${U.n-U.step<U.step-1e-9?'disabled':''}>−</button><button type="button" class="lsn" data-lsset="${esc(it.id)}" aria-label="Type the amount">${esc(myQtyLbl(U))}</button><button type="button" data-lsq="+" data-lsi="${esc(it.id)}" aria-label="More">+</button></span>${U.lb?`<span class="lsstep lspc"><button type="button" data-lsp="-" data-lsi="${esc(it.id)}" aria-label="Fewer pieces" ${(+it.pcs||0)<1?'disabled':''}>−</button><span class="lspn">${+it.pcs?esc(+it.pcs)+(+it.pcs===1?' piece':' pieces'):'pieces'}</span><button type="button" data-lsp="+" data-lsi="${esc(it.id)}" aria-label="More pieces">+</button></span>`:''}`;
   return `<div class="shrow lsrow${got?' got':''}${had&&!got?' had':''}" data-shi="${esc(it.id)}" data-flip="s${esc(it.id)}"><button type="button" class="shchk" data-shk="${esc(it.id)}" aria-pressed="${got}" aria-label="${got?'Bought this week. Tap to undo':'Mark as bought'}">${got?'✓':''}</button>${o?phBtn(o,it.name):''}<button type="button" class="shn" data-lso="${esc(it.id)}"><b>${esc(prod||it.name)}</b>${prod&&prod!==it.name?`<small class="lscat">${esc(it.name)}</small>`:''}${!byStore&&it.store?`<small class="lst">${esc(it.store)}</small>`:''}${sub.length?`<small class="stamp">${esc(sub.join(' '))}</small>`:''}</button><div class="lsr"><span class="lstop">${price}<button type="button" class="lsx" data-lsx="${esc(it.id)}" aria-label="Remove from the list">✕</button></span>${steps}${U.tot>0&&U.n!==1?`<small class="lstot">${money(U.tot,2)}</small>`:''}</div></div>`}
 /* ---- receipts you sent (typed in from photos): add what's missing to the week's list, with the right amounts, checked off */
-function rcWeek(d){const sat=shSat(d),ks=[SH.cur,...Object.keys(SH.weeks||{})].filter(k=>shKD(k)<=d).sort(),k=ks.length?ks[ks.length-1]:'';return k&&shKD(k)>=sat?k:sat}
+function rcWeek(d){const sat=shSat(d),ks=[SH.cur,...Object.keys(SH.weeks||{})].filter(k=>shSat(k)===sat).sort();return ks.length?(ks.includes(SH.cur)?SH.cur:ks[0]):sat}
 function rcPending(){if(!CAT||!CAT.receipts||!SH)return [];const done=SH.rcpts||{},w=myCur();return CAT.receipts.filter(rc=>!done[rc.id]&&rcWeek(rc.d)===w)}
 function rcWeekRecs(){if(!CAT||!CAT.receipts||!SH)return [];const w=myCur();return CAT.receipts.filter(rc=>rcWeek(rc.d)===w)}
 function rcSyncNeeded(){const R=rcWeekRecs();if(!R.length)return false;const done=((SH.wksync||{})[myCur()]||[]);return R.some(rc=>!done.includes(rc.id))}
@@ -4488,7 +4488,8 @@ function rcSyncSheet(){const P=rcSyncPlan(),cur=SH.items.filter(myOn),curT=cur.r
   openSheet(head('Match this week to your receipts')+`<p class="muted" style="margin-top:0">${P.R.map(rc=>`${esc(CAT_ST[rc.s])} ${esc(shFmt(rc.d))} ${money(rc.total,2)}`).join(' · ')}</p>
    <div class="card pad"><div class="r"><span>Receipts</span><b>${money(P.total,2)}</b></div><div class="r"><span>List now</span><span>${money(curT,2)}</span></div></div>
    <p style="margin:10px 0 6px"><b>${P.rows.length}</b> products get the receipt’s amount and price and are checked off${P.ex.length?`, plus ${P.ex.map(x=>esc(x.name.replace(/ \(.*/,''))+' '+money(x.amt,2)).join(', ')}`:''}.</p>
-   ${P.off.length?`<label class="catsw"><input type="checkbox" id="rsOff" checked> Take off ${P.off.length} item${P.off.length===1?'':'s'} that ${P.off.length===1?'is':'are'} on no receipt (${money(P.off.reduce((a,x)=>a+(+x.price||0),0),2)})</label>
+   ${(()=>{const nw=P.rows.filter(p=>!p.y||!myOn(p.y));return nw.length?`<p style="margin:4px 0 2px"><b>${nw.length}</b> of them ${nw.length===1?'was':'were'} not on your list and will be added:</p><p class="muted" style="font-size:12.5px;margin:0 0 8px">${nw.slice(0,14).map(p=>esc(oN(p.t.o).slice(0,30))).join(' · ')}${nw.length>14?' …':''}</p>`:''})()}
+   ${P.off.length?`<label class="catsw"><input type="checkbox" id="rsOff" ${shKD(P.w)<shKD(SH.cur)?'checked':''}> Take off ${P.off.length} item${P.off.length===1?'':'s'} that ${P.off.length===1?'is':'are'} on no receipt (${money(P.off.reduce((a,x)=>a+(+x.price||0),0),2)})${shKD(P.w)<shKD(SH.cur)?'':' <span class="muted">— leave this off if you still plan to buy them this week</span>'}</label>
      <p class="muted" style="font-size:12.5px;margin:2px 0 8px">${P.off.slice(0,12).map(x=>{const o=myOpt(x);return esc((o?oN(o):x.name).slice(0,30))}).join(' · ')}${P.off.length>12?' …':''}</p>`:''}
    <button type="button" class="btn full" id="rsGo">Match the list</button>`,()=>{
     $('#rsGo').onclick=()=>{const offIds=$('#rsOff')&&$('#rsOff').checked?P.off.map(x=>x.id):[],w=P.w,mk=[],buys=[];
@@ -4507,6 +4508,7 @@ function rcSyncSheet(){const P=rcSyncPlan(),cur=SH.items.filter(myOn),curT=cur.r
         d.ppw=d.ppw||{};for(const [k,lb,n] of learn)if(!d.ppw[k])d.ppw[k]={lb,n}});
       closeSheet();toast('List matched to your receipts: '+money(P.total,2))};
   })}
+function shKind(x){if(x.rcx)return 'other';let s=x.sec;try{const o=myOpt(x),it=o&&CAT&&CAT.byK[o.i];if(it&&it.sec)s=CAT_SEC[it.sec]||'food'}catch(e){}return s==='food'||s==='toil'||s==='clean'?s:'other'}
 function lsHTML(){
   const w=shWk,bs=shBuys(w),T=shToday(),todaySet=new Set(bs.filter(b=>b.d===T).map(b=>b.item)),wkSet=new Set(bs.map(b=>b.item));
   const L=SH.items.filter(x=>myOn(x));
@@ -4516,7 +4518,7 @@ function lsHTML(){
   const groups=[];
   if(shGroup==='store'){const st=[...shStores()];for(const x of L)if(x.store&&!st.includes(x.store))st.push(x.store);
     for(const s of [...st,''])groups.push([s||'Store not chosen',L.filter(x=>(x.store||'')===s),s]);}
-  else for(const [s,n] of SH_SECS)groups.push([n,L.filter(x=>x.sec===s),'t:'+s]);
+  else{const K=[['food','Food'],['toil','Toiletries & personal care'],['clean','Cleaning & household'],['other','Other']];for(const [s,n] of K)groups.push([n,L.filter(x=>shKind(x)===s),'t:'+s])}
   for(const [title,its,gk] of groups){if(!its.length)continue;
     const open=its.filter(x=>!todaySet.has(x.id)).sort(shByOrd),done=its.filter(x=>todaySet.has(x.id)).sort(shByOrd),col=shCol.has(gk),sub=its.reduce((a,x)=>a+(+x.price||0),0),g=its.filter(x=>wkSet.has(x.id)).length;
     h+=`<button type="button" class="shst" data-shcol="${esc(gk)}" aria-expanded="${!col}" data-flip="h${esc(gk)}"><span class="car" aria-hidden="true">›</span><span class="stn">${esc(title)}</span><small>${g}/${its.length} got${sub?' · '+money(sub):''}</small></button><div class="card shcard"${col?' hidden':''}>${[...open,...done].map(x=>lsRow(x,shGroup==='store')).join('')}</div>`}
@@ -4552,17 +4554,24 @@ function myOpenItem(id){const x=SH.items.find(y=>y.id===id);if(!x)return;myBuild
   openSheet(head(esc(oN(o)))+`<p class="muted" style="margin-top:0"><span class="cs s${o.s}">${esc(CAT_ST[o.s])}</span> · ${esc(x.name)}</p>
    <div class="card catlist">${myOptRow(o,null,true,1)}</div>
    ${o.lbl?`<p class="muted" style="font-size:13px">🏷 ${esc(o.lbl)}</p>`:''}
-   ${pw?`<p class="muted" style="font-size:13px">One piece weighs about <b>${pw.lb.toFixed(2)} lb</b>, so about <b>${money(catPrice(o)*pw.lb,2)} each</b> at ${money(catPrice(o),2)}/lb ${pw.src==='you'?`(from ${pw.n} you weighed)`:pw.src==='receipt'?'(from your receipt)':'(estimate; it learns from your weights)'}.</p>`:''}
+   ${pw?`<p class="muted" style="font-size:13px">One ${pcW(o,1)} weighs about <b>${pw.lb.toFixed(2)} lb</b>, so about <b>${money(catPrice(o)*pw.lb,2)} each</b> at ${money(catPrice(o),2)}/lb ${pw.src==='you'?`(from ${pw.n} ${pcW(o,pw.n)} you bought)`:pw.src==='receipt'?`(from your receipts${o.ppwn?`: ${o.ppwn} ${pcW(o,o.ppwn)}`:''})`:'(estimate; it learns from your weights)'}.</p>`:''}
    <div class="btnrow mpbtns"><button type="button" class="btn line" id="pdEdit">✎ Update</button><button type="button" class="btn line rmb" id="pdRm">Remove</button></div>
    <button type="button" class="btn line full" id="pdCmp">Compare all ${esc(x.name)}</button>`,()=>{
     $('#sheet').querySelectorAll('[data-mopt]').forEach(b=>b.onclick=()=>{});
     $('#sheet').querySelectorAll('[data-moed]').forEach(b=>b.onclick=e=>{e.stopPropagation();myOptEdit(key,o.id)});
     $('#pdEdit').onclick=()=>myOptEdit(key,o.id);$('#pdRm').onclick=()=>{closeSheet();lsRemove(x.id)};$('#pdCmp').onclick=()=>myPriceSheet(key)})}
 /* weight of one piece, for products sold by the pound: what you weighed, else an estimate */
+function pcW(o,n){return o&&o.pcu==='pack'?(n===1?'pack':'packs'):(n===1?'piece':'pieces')}
 function lsPPW(o){if(!o||o.per!=='lb')return null;if(o.ppwr&&!(SH&&SH.ppw&&SH.ppw[myOptKey(o)]))return {lb:o.ppwr,src:'receipt'};const L=SH&&SH.ppw&&SH.ppw[myOptKey(o)];if(L&&L.n>0&&L.lb>0)return {lb:L.lb/L.n,n:L.n,src:'you'};return o.ppw?{lb:o.ppw,src:'est'}:null}
 /* One window for an item, used everywhere (Choose items, the week's list, search, adding):
    each store, then each brand and size at that store. */
 const MY_SORD=['W','H','M','T','F'];
+function stSync(){const S=(SH&&SH.invfix&&SH.invfix.stores)||{};for(const [c,n] of Object.entries(S)){CAT_ST[c]=n;if(!MY_SORD.includes(c))MY_SORD.push(c)}}
+function stOpts(st0){stSync();return MY_SORD.map(s=>`<option value="${s}" ${s===st0?'selected':''}>${esc(CAT_ST[s])}</option>`).join('')+'<option value="__new">+ Another store…</option>'}
+function stWire(){const s=$('#apS');if(!s)return;const L=document.createElement('label');L.className='wide';L.hidden=true;L.innerHTML='New store name<input id="apSN" maxlength="30" placeholder="e.g. Aldi, Costco, Trader Joe’s">';s.closest('label').after(L);s.addEventListener('change',()=>{L.hidden=s.value!=='__new';if(!L.hidden)setTimeout(()=>$('#apSN').focus(),40)})}
+function stMissing(){return $('#apS').value==='__new'&&!($('#apSN').value||'').trim()}
+/* the store code to save under; makes and saves a new store when needed */
+function stPick(){const v=$('#apS').value;if(v!=='__new')return v;const n=$('#apSN').value.trim().slice(0,30);const hit=Object.entries(CAT_ST).find(([c,x])=>x.toLowerCase()===n.toLowerCase());if(hit)return hit[0];const c='x'+Date.now().toString(36);myFixSave(F=>{F.stores=F.stores||{};F.stores[c]=n});stSync();return c}
 function myPriceSheet(key,only){
   const r=myByKey[key];if(!r)return;const fs=o=>!only||o.s===only;const x=myItemOf(r);if(!x&&r.custom)return;
   const OnL=myItemsOf(r).filter(y=>myOn(y)),on=OnL.length>0,onIds=new Set(OnL.map(y=>{const o=myOpt(y);return o&&o.id})),cur=on?myOpt(OnL[0]):null,ref=myRef(r),L=myCands(r,catShip).filter(fs),hid=r.custom?0:myCands(r,true).filter(o=>o.ship).length;
@@ -4646,7 +4655,7 @@ function myOptEdit(key,oid,only){
    <div class="btnrow" style="margin-top:8px">${E?'<button type="button" class="btn line" id="oeReset">Undo edits</button>':''}<button type="button" class="btn line rmb" id="oeDel">${mineAdd?'Delete':'Remove'}</button></div>
    <p class="muted" style="font-size:13px">${mineAdd?'You added this product. Deleting it removes it and its photo on both phones.':`Removing hides this product from <b>${esc(r.n)}</b> on both phones. You can bring it back from the same list.`}</p>
    <button type="button" class="linkb" id="oeBack">‹ Back</button>`,()=>{
-    const per=$('#oePer'),sz=()=>{const l=per.value!=='each';$('#oeSizeL').hidden=l;$('#oeUnitL').hidden=l};per.onchange=sz;sz();
+    const per=$('#oePer'),sz=()=>{const l=per.value!=='each';$('#oeSizeL').hidden=l;$('#oeUnitL').hidden=l};per.onchange=sz;sz();stWire();
     const back=()=>myPriceSheet(key,only);$('#oeBack').onclick=back;
     phBlock(()=>myPh(o),p=>{const old=phIds(myPh(o)),keep=phIds(p),P=p?clone(p):null;myFixSave(F=>{if(P)F.photo[k]=clone(P);else delete F.photo[k]});old.filter(i=>!keep.includes(i)).forEach(phDrop)},()=>$('#oeName').value||o.n)();
     const wb=$('#oeWeb');if(wb)wb.onchange=()=>myFixSave(F=>{if(wb.checked)delete F.noweb[k];else F.noweb[k]=1});
@@ -4668,7 +4677,7 @@ function myAddProd(key,only){
   openSheet(head('Add a product from the store')+`<p class="muted" style="margin-top:0">It goes under <b>${esc(r.n)}</b>, with the price you saw today.</p>
    <div class="oeph" id="oePh"></div>
    <div class="shform">
-   <label>Store<select id="apS">${Object.entries(CAT_ST).map(([s,n])=>`<option value="${s}" ${s===st0?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+   <label>Store<select id="apS">${stOpts(st0)}</select></label>
    <label class="wide">Name on the package<input id="oeName" maxlength="120" placeholder="e.g. Rao's Tomato Basil"></label>
    <label>Price<input id="oePrice" inputmode="decimal" placeholder="0.00"></label>
    <label>Sold<select id="oePer"><option value="piece">by the piece</option><option value="each" selected>by the package</option><option value="lb">by the pound</option></select></label>
@@ -4678,12 +4687,12 @@ function myAddProd(key,only){
    <p class="muted" id="oeErr" style="margin:6px 0"></p>
    <button type="button" class="btn full" id="apSave">Add product</button>
    <button type="button" class="linkb" id="oeBack">‹ Back</button>`,()=>{
-    const per=$('#oePer'),sz=()=>{const l=per.value!=='each';$('#oeSizeL').hidden=l;$('#oeUnitL').hidden=l};per.onchange=sz;sz();
+    const per=$('#oePer'),sz=()=>{const l=per.value!=='each';$('#oeSizeL').hidden=l;$('#oeUnitL').hidden=l};per.onchange=sz;sz();stWire();
     const back=()=>myPriceSheet(key,only);$('#oeBack').onclick=back;
     phBlock(()=>ph,p=>{const keep=phIds(p);phIds(ph).filter(i=>!keep.includes(i)).forEach(phDrop);ph=p},()=>$('#oeName').value||r.n)();
-    $('#apSave').onclick=()=>{const n=$('#oeName').value.trim(),p=evalExpr($('#oePrice').value||'0'),l=per.value!=='each',pv=per.value,qq=evalExpr($('#oeQ').value||'0'),s=$('#apS').value;
+    $('#apSave').onclick=()=>{const n=$('#oeName').value.trim(),p=evalExpr($('#oePrice').value||'0'),l=per.value!=='each',pv=per.value,qq=evalExpr($('#oeQ').value||'0');if(stMissing()){$('#oeErr').textContent='Type the new store’s name.';return}
       if(!n){$('#oeErr').textContent='Type the name on the package.';return}if(!(p>0)){$('#oeErr').textContent='Type the price.';return}
-      const k=(s+'|'+n.slice(0,120)).toLowerCase();if(Object.values(CAT.opts).some(o=>myOK(o)===k)){$('#oeErr').textContent='That store already has a product with this name. Use ✎ on it to update the price.';return}
+      const s=stPick();const k=(s+'|'+n.slice(0,120)).toLowerCase();if(Object.values(CAT.opts).some(o=>myOK(o)===k)){$('#oeErr').textContent='That store already has a product with this name. Use ✎ on it to update the price.';return}
       const T=shToday(),id=Date.now().toString(36)+rid().slice(0,4),P=ph,eq=r.prod?myOK(r.prod):null;
       const rec={k:r.k,eq,s,n:n.slice(0,120),p:Math.round(p*100)/100,per:pv,q:l?null:(qq>0?qq:null),u:l?null:$('#oeU').value,o:$('#apO').checked,n0:n.slice(0,120),d:T,d0:T,by:who()};
       myFixSave(F=>{F.add[id]=clone(rec);if(P)F.photo[k]=P});
@@ -4780,7 +4789,7 @@ function myCreateItem(name){
    <div class="shform">
    <label class="wide">Item name<input id="niName" maxlength="60" value="${esc((name||'').replace(/^./,c=>c.toUpperCase()))}" placeholder="e.g. Plantains"></label>
    <label class="wide">Aisle<select id="niD">${MY_DEPTS.filter(d=>d!=='Cleaning & household').map(d=>`<option ${d==='Pantry'?'selected':''}>${esc(d)}</option>`).join('')}</select></label>
-   <label>Store<select id="apS">${MY_SORD.map(s=>`<option value="${s}">${esc(CAT_ST[s])}</option>`).join('')}</select></label>
+   <label>Store<select id="apS">${stOpts()}</select></label>
    <label>Price<input id="oePrice" inputmode="decimal" placeholder="0.00"></label>
    <label class="wide">Product (name on the package)<input id="oeName" maxlength="120" placeholder="e.g. Organic plantain"></label>
    <label>Sold<select id="oePer"><option value="piece">by the piece</option><option value="each" selected>by the package</option><option value="lb">by the pound</option></select></label>
@@ -4791,13 +4800,13 @@ function myCreateItem(name){
    <p class="muted" id="oeErr" style="margin:6px 0"></p>
    <button type="button" class="btn full" id="niSave">Create item</button>
    <button type="button" class="linkb" id="oeBack">‹ Back</button>`,()=>{
-    const per=$('#oePer'),sz=()=>{const l=per.value!=='each';$('#oeSizeL').hidden=l;$('#oeUnitL').hidden=l};per.onchange=sz;sz();
+    const per=$('#oePer'),sz=()=>{const l=per.value!=='each';$('#oeSizeL').hidden=l;$('#oeUnitL').hidden=l};per.onchange=sz;sz();stWire();
     $('#oeBack').onclick=()=>myAddSheet(name);
     phBlock(()=>ph,p=>{const keep=phIds(p);phIds(ph).filter(i=>!keep.includes(i)).forEach(phDrop);ph=p},()=>$('#oeName').value||$('#niName').value)();
-    $('#niSave').onclick=()=>{const n=$('#niName').value.trim(),pn=$('#oeName').value.trim()||n,p=evalExpr($('#oePrice').value||'0'),l=per.value!=='each',pv=per.value,qq=evalExpr($('#oeQ').value||'0'),s=$('#apS').value,dep=$('#niD').value;
+    $('#niSave').onclick=()=>{const n=$('#niName').value.trim(),pn=$('#oeName').value.trim()||n,p=evalExpr($('#oePrice').value||'0'),l=per.value!=='each',pv=per.value,qq=evalExpr($('#oeQ').value||'0'),dep=$('#niD').value;if(stMissing()){$('#oeErr').textContent='Type the new store’s name.';return}
       if(!n){$('#oeErr').textContent='Give the item a name.';return}if(!(p>0)){$('#oeErr').textContent='Type the price.';return}
       const rows=myBuild()||[];const same=rows.find(r=>r.n.toLowerCase()===n.toLowerCase());if(same){$('#oeErr').innerHTML='You already have this item. Use <b>+ Product</b> in it.';return}
-      const k=n.slice(0,60),pk=(s+'|'+pn.slice(0,120)).toLowerCase();if(CAT.byK[k]){$('#oeErr').textContent='That name is taken. Try another.';return}
+      const s=stPick();const k=n.slice(0,60),pk=(s+'|'+pn.slice(0,120)).toLowerCase();if(CAT.byK[k]){$('#oeErr').textContent='That name is taken. Try another.';return}
       const T=shToday(),id=Date.now().toString(36)+rid().slice(0,4),P=ph,sec=dep==='Toiletries'?'toiletries':dep==='Cleaning'?'cleaning':'grocery';
       const rec={k,s,n:pn.slice(0,120),n0:pn.slice(0,120),p:Math.round(p*100)/100,per:pv,q:l?null:(qq>0?qq:null),u:l?null:$('#oeU').value,o:$('#apO').checked,d:T,d0:T,by:who()};
       const pick=$('#niPick').checked;
