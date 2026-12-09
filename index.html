@@ -1609,6 +1609,7 @@ body.selecting .toast{bottom:calc(210px + env(safe-area-inset-bottom))!important
 .cs.sT{background:#cc0000}
 .mys.sT .mysn,.mytot .mts.sT{color:#cc0000!important}
 [data-theme=dark] .mys.sT .mysn{color:#ff5c5c!important}
+.lsadd,.lsrow{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.lsadn{cursor:pointer}.lsopn{color:var(--accent,#2563eb);font-weight:600}
 </style>
 </head>
 <body>
@@ -1641,7 +1642,7 @@ body.selecting .toast{bottom:calc(210px + env(safe-area-inset-bottom))!important
    (Or leave it empty and type it into the setup screen on each device.)
    ====================================================================== */
 const APP_KEY = '';
-const APP_VERSION = '100 · Dec 8, 2026';
+const APP_VERSION = '101 · Dec 8, 2026';
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3834,6 +3835,8 @@ function bindShop(){
   const q=$('#lsQ');if(q){q.oninput=()=>{lsQ=q.value;const B=$('#lsBody');if(B){B.innerHTML=lsQ.trim()?lsSearchHTML(lsQ):lsHTML();bindShop()}const x=$('#lsQx');if(x&&!lsQ)x.remove()};}
   const qx=$('#lsQx');if(qx)qx.onclick=()=>{lsQ='';render()};
   V.querySelectorAll('[data-lsadd]').forEach(b=>b.onclick=e=>{e.stopPropagation();lsAddProd(b.dataset.lsrow,b.dataset.lsadd)});
+  V.querySelectorAll('[data-lsopen]').forEach(b=>{const go=()=>lsOpenProd(b.dataset.lsopen,b.dataset.lsoid);b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter')go()};lpBind(b.closest('.lsadd'),()=>lsDelAsk(b.dataset.lsopen,b.dataset.lsoid))});
+  V.querySelectorAll('#lsBody .lsrow').forEach(r=>{const id=r.dataset.shi;if(id)lpBind(r,()=>lsRmAsk(id))});
   V.querySelectorAll('[data-lsnew]').forEach(b=>b.onclick=()=>myCreateItem(lsQ.trim()));
   V.querySelectorAll('[data-lsweb]').forEach(b=>b.onclick=()=>catSearchSheet(lsQ.trim()));
   myBindList();
@@ -4421,9 +4424,46 @@ function lsSearchHTML(q){if(!CAT)return '<p class="empty">Loading products…</p
   let h='';
   if(onHit.length)h+=`<h3 class="myh">On ${esc(shListName(myCur()).toLowerCase())} (${onHit.length})</h3><div class="card shcard">${onHit.map(x=>lsRow(x,false)).join('')}</div>`;
   h+=`<h3 class="myh">Add to the list${R.length?` <small class="muted">${H.length>50?'top 50 of '+H.length:R.length}</small>`:''}</h3>`;
-  h+=R.length?`<div class="card catlist">${R.map(e=>{const o=e.o,on=o&&onIds.has(o.id);return `<div class="lsadd${on?' on':''}">${o?phBtn(o):''}<div class="lsadn">${o?`<span class="cs s${o.s}">${esc(CAT_ST[o.s])}</span>`:''}<b>${esc(e.n)}</b> <i>- ${esc(e.r.n)}</i><small>${o?esc([o.per==='lb'?'per lb':catSize(o),catTags?'':''].filter(Boolean).join(' · ')):'your own item'}</small></div><div class="lsadp">${o?`${o.pc&&lsPPW(o)?`<b>≈${money(catPrice(o)*lsPPW(o).lb,2)}</b><small>each · ${money(catPrice(o),2)}/lb</small>`:`<b>${money(catPrice(o),2)}</b>${o.per==='lb'?'<small>/lb</small>':''}`}`:''}<button type="button" class="btn${on?' line':''}" data-lsadd="${o?esc(o.id):''}" data-lsrow="${esc(e.r.key)}">${on?'+1 more':'+ Add'}</button></div></div>`}).join('')}</div>`:'<p class="empty">No product matches.</p>';
+  h+=R.length?`<div class="card catlist">${R.map(e=>{const o=e.o,on=o&&onIds.has(o.id);return `<div class="lsadd${on?' on':''}">${o?phBtn(o):''}<div class="lsadn" data-lsopen="${esc(e.r.key)}" data-lsoid="${o?esc(o.id):''}" role="button" tabindex="0" title="Open">${o?`<span class="cs s${o.s}">${esc(CAT_ST[o.s])}</span>`:''}<b>${esc(e.n)}</b> <i>- ${esc(e.r.n)}</i><small>${o?esc([o.per==='lb'?'per lb':catSize(o),catTags?'':''].filter(Boolean).join(' · ')):'your own item'}<span class="lsopn"> · Open ›</span></small></div><div class="lsadp">${o?`${o.pc&&lsPPW(o)?`<b>≈${money(catPrice(o)*lsPPW(o).lb,2)}</b><small>each · ${money(catPrice(o),2)}/lb</small>`:`<b>${money(catPrice(o),2)}</b>${o.per==='lb'?'<small>/lb</small>':''}`}`:''}<button type="button" class="btn${on?' line':''}" data-lsadd="${o?esc(o.id):''}" data-lsrow="${esc(e.r.key)}">${on?'+1 more':'+ Add'}</button></div></div>`}).join('')}</div>`:'<p class="empty">No product matches.</p>';
   h+=`<button type="button" class="btn line full" data-lsnew style="margin-top:10px">+ New product “${esc(q.trim().slice(0,24))}”</button><button type="button" class="linkb" data-lsweb style="margin-top:4px">Search store websites</button>`;
   return h}
+/* hold ~0.6 s: runs fn and swallows the click that follows */
+function lpBind(el,fn){if(!el||el._lp)return;el._lp=1;let t=null,fired=false,x0=0,y0=0;const stop=()=>{clearTimeout(t);t=null};
+  el.addEventListener('pointerdown',e=>{if(e.button>0)return;fired=false;x0=e.clientX;y0=e.clientY;stop();t=setTimeout(()=>{fired=true;t=null;try{navigator.vibrate&&navigator.vibrate(25)}catch(_){};fn()},600)});
+  el.addEventListener('pointermove',e=>{if(t&&(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10))stop()});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,stop));
+  el.addEventListener('click',e=>{if(fired){e.stopPropagation();e.preventDefault();fired=false}},true);
+  el.addEventListener('contextmenu',e=>e.preventDefault())}
+/* open a product from the search results, on the list or not */
+function lsOpenProd(key,oid){myBuild();const r=myByKey[key];if(!r)return;if(r.custom||!oid){myPriceSheet(key);return}const o=catO(oid);if(!o){myPriceSheet(key);return}
+  const y=myItemsOf(r).find(z=>myIsOpt(z,o)&&myOn(z));if(y){myOpenItem(y.id);return}
+  const pw=lsPPW(o),mine=/^U/.test(o.id);
+  openSheet(head(esc(oN(o)))+`<p class="muted" style="margin-top:0"><span class="cs s${o.s}">${esc(CAT_ST[o.s])}</span> · ${esc(r.n)} · <i>not on ${esc(shListName(myCur()).toLowerCase())}</i></p>
+   <div class="card catlist">${myOptRow(o,null,true,1)}</div>
+   ${o.lbl?`<p class="muted" style="font-size:13px">🏷 ${esc(o.lbl)}</p>`:''}
+   ${pw?`<p class="muted" style="font-size:13px">One ${pcW(o,1)} weighs about <b>${pw.lb.toFixed(2)} lb</b>, so about <b>${money(catPrice(o)*pw.lb,2)} each</b> at ${money(catPrice(o),2)}/lb.</p>`:''}
+   <button type="button" class="btn full" id="pdAdd">+ Add to the list</button>
+   <div class="btnrow mpbtns" style="margin-top:8px"><button type="button" class="btn line" id="pdEdit">✎ Update</button><button type="button" class="btn line rmb" id="pdDel">Delete</button></div>
+   <button type="button" class="btn line full" id="pdCmp">Compare all ${esc(r.n)}</button>`,()=>{
+    $('#sheet').querySelectorAll('[data-moed]').forEach(b=>b.onclick=e=>{e.stopPropagation();myOptEdit(key,o.id)});
+    $('#pdAdd').onclick=()=>{closeSheet();lsAddProd(key,o.id)};
+    $('#pdEdit').onclick=()=>myOptEdit(key,o.id);$('#pdCmp').onclick=()=>myPriceSheet(key);
+    $('#pdDel').onclick=()=>lsDelAsk(key,o.id)})}
+/* delete a product from your products (the store inventory), after asking */
+function lsDelAsk(key,oid){myBuild();const r=myByKey[key],o=oid&&catO(oid);if(!r||!o){if(r)myPriceSheet(key);return}
+  const mine=/^U/.test(o.id),k=myOK(o),onL=SH.items.some(z=>myIsOpt(z,o)&&myOn(z));
+  openSheet(head('Delete this product?')+`<p style="margin-top:0"><b>${esc(oN(o))}</b><br><span class="muted">${esc(CAT_ST[o.s])} · ${money(catPrice(o),2)}${o.per==='lb'?'/lb':''}</span></p>
+   <p class="muted">${mine?'You added this product, so it is deleted for good.':'It is hidden from search and from '+esc(r.n)+'. You can undo right after.'}${onL?' It stays on this week’s list until you take it off.':''}</p>
+   <div class="btnrow"><button type="button" class="btn line" id="dlNo">Cancel</button><button type="button" class="btn rmb" id="dlYes">Delete</button></div>`,()=>{
+    $('#dlNo').onclick=closeSheet;
+    $('#dlYes').onclick=()=>{closeSheet();
+      if(mine){const ph=phIds(myPh(o));myFixSave(F=>{delete F.add[o.id.slice(1)];delete F.photo[k];delete F.edit[k]});ph.forEach(phDrop);toast('Product deleted');render();return}
+      myFixSave(F=>{F.hide[k]=1});render();toast('Product deleted',()=>{myFixSave(F=>{delete F.hide[k]});render()})}})}
+/* take an item off the viewed week's list, after asking */
+function lsRmAsk(id){const x=SH.items.find(y=>y.id===id);if(!x)return;const o=myOpt(x);
+  openSheet(head('Take it off the list?')+`<p style="margin-top:0"><b>${esc(o?oN(o):x.name)}</b></p><p class="muted">It comes off ${esc(shListName(myCur()).toLowerCase())} only. The product stays in your products.</p>
+   <div class="btnrow"><button type="button" class="btn line" id="dlNo">Cancel</button><button type="button" class="btn rmb" id="dlYes">Take off</button></div>`,()=>{
+    $('#dlNo').onclick=closeSheet;$('#dlYes').onclick=()=>{closeSheet();lsRemove(id)}})}
 function lsAddProd(key,oid){const r=myByKey[key];if(!r)return;if(r.custom||!oid){myToggle(key);return}const o=catO(oid);if(!o)return;
   const y=myItemsOf(r).find(z=>myIsOpt(z,o)&&myOn(z));if(y){const pw=o.pc&&lsPPW(o);if(pw){const n=(+y.pcs||Math.max(1,Math.round((+y.qty||pw.lb)/pw.lb)))+1,lb=Math.round(n*pw.lb*100)/100;shSave(d=>{const z=d.items.find(t=>t.id===y.id);if(z){z.pcs=n;z.qty=lb;z.price=catLine(o,lb);z.lbt=0}});render()}else lsQty(y.id,1);toast(`${oN(o)}: one more`);return}
   myChoose(r,o,1,null,null,'add')}
