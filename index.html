@@ -262,6 +262,8 @@ input:focus,select:focus{border-color:var(--green);outline:none;box-shadow:0 0 0
 .hero .plab span{color:rgba(255,255,255,.85)}
 .hero .plab b{color:#fff}
 .hero .hfoot{margin-top:8px;font-size:14px}
+.hneed{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.hneed>div{background:rgba(255,255,255,.14);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}.hneed span{font-size:12px;color:rgba(255,255,255,.85)}.hneed b{font-size:19px;color:#fff;font-weight:800}.hneed .short{background:rgba(255,90,70,.32)}
+.hero .hfoot{opacity:.9;font-size:13px}
 h2.big2{font-size:22px;font-weight:800;margin:26px 2px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 h2.big2 small{font-size:14px;font-weight:600;color:var(--mute)}
 .planhead{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;margin:4px 0 4px}
@@ -1642,7 +1644,7 @@ body.selecting .toast{bottom:calc(210px + env(safe-area-inset-bottom))!important
    (Or leave it empty and type it into the setup screen on each device.)
    ====================================================================== */
 const APP_KEY = '';
-const APP_VERSION = '101 · Dec 8, 2026';
+const APP_VERSION = '102 · Jan 1, 2027';
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2214,8 +2216,13 @@ function actualHTML(C){
   if(C.income===0&&C.planned===0)return `<div class="hero"><small>Let’s set up ${mo}</small><div class="big" style="font-size:36px">Start your plan</div><p>Add your income and what you plan to spend in the Plan tab. Your every-month plan repeats automatically.</p><div class="pill"><span>Your categories are ready</span><button data-go="plan">Open Plan</button></div></div>`;
   let sp=0,moved=0,pl=0;for(const c of p.cats){if(c.kind==='save'){if(c.moved)moved+=+c.planned||0;continue}sp+=C.by[c.id].spent;pl+=C.by[c.id].eff}
   const rec=C.received,left=rec-sp-moved;
+  /* what the plan still needs this month: unspent budget on open lines, plus savings not yet moved */
+  let need=0;for(const c of p.cats){const s=C.by[c.id];if(c.kind==='save'){if(!c.moved)need+=Math.max(0,(+c.planned||0)+(+c.owed||0)-s.spent);continue}if(!s.closed)need+=Math.max(0,s.budget-s.spent)}
+  const gapN=left-need,toCome=Math.max(0,(C.expected||0)-rec);
   let h=pastBanner()+`<div class="hero"><small><b class="hlab">Actual</b> · ${esc(mName(key))}</small><div class="big${left<0?' neg':''}">${left<0?'−':''}${money(Math.abs(left),0)}</div><p class="psub">${left<0?'Spent more than received':'Left: income received minus spent'}</p>
-  <div class="hbar">${barHTML(sp+moved,rec,'#fff','')}</div><p class="hfoot">Received <b>${money(rec,0)}</b> · spent <b>${money(sp,0)}</b>${moved>0?` · saved <b>${money(moved,0)}</b>`:''}</p></div>`;
+  <div class="hbar">${barHTML(sp+moved,rec,'#fff','')}</div>
+  <div class="hneed"><div><span>Still to spend (plan)</span><b>${money(need,0)}</b></div><div class="${gapN<-0.5?'short':''}"><span>${gapN<-0.5?'Short':'Spare after plan'}</span><b>${gapN<-0.5?'−':''}${money(Math.abs(gapN),0)}</b></div></div>
+  <p class="hfoot">Received <b>${money(rec,0)}</b> · spent <b>${money(sp,0)}</b>${moved>0?` · saved <b>${money(moved,0)}</b>`:''}${toCome>0.5?` · <b>${money(toCome,0)}</b> income still expected`:''}</p></div>`;
   const src=p.income.filter(i=>i.amt>0||(C.inc[i.id]&&C.inc[i.id].got>0));
   const incSC=Math.max(1,...src.map(i=>{const v=C.inc[i.id]||{exp:i.amt,got:0};return Math.max(v.got,v.exp)}));
   h+=`<h2 class="big2">Income <small>${money(C.received,0)} <i>of</i> ${money(C.expected,0)}</small></h2><div class="card abars">${src.map(i=>incBar(i,C,incSC)).join('')||'<p class="empty">No income planned yet.</p>'}<button type="button" class="linkb abadd" id="addIncA">+ Add income</button></div>`;
@@ -2526,8 +2533,8 @@ function selPanel(){let el=$('#selBar');
   if(!selMode||!['plan','defaults'].includes(tab)){if(el)el.remove();document.body.classList.remove('selecting');return}
   document.body.classList.add('selecting');
   if(!el){el=document.createElement('div');el.id='selBar';el.className='sumbar selbar';document.body.appendChild(el)}
-  const def=tab==='defaults',L=selLines(),tot=L.reduce((a,x)=>a+(+(x.t==='inc'?x.l.amt:x.l.planned)||0),0),allN=document.querySelectorAll('.pbr2[data-pedit]').length;
-  el.innerHTML=`<div class="sbtop"><span><b>${L.length}</b> selected · ${money(tot,0)}</span><span><button type="button" class="linkb" data-sl="all">${selSet.size>=allN?'':'Select all'}</button> <button type="button" class="linkb" data-sl="cancel">Cancel</button></span></div>
+  const def=tab==='defaults',L=selLines(),tot=L.reduce((a,x)=>a+(x.t==='inc'?(+x.l.amt||0):planAmt(x.l,def)),0),allN=document.querySelectorAll('.pbr2[data-pedit]').length;
+  el.innerHTML=`<div class="sbtop"><span><b>${L.length}</b> selected · ${(()=>{const ex=L.filter(x=>x.t!=='inc').reduce((a,x)=>a+planAmt(x.l,def),0),ic=L.filter(x=>x.t==='inc').reduce((a,x)=>a+(+x.l.amt||0),0);return ic&&ex?`expenses <b>${money(ex,0)}</b> · income <b>${money(ic,0)}</b>`:`<b>${money(ex||ic,0)}</b>`})()}</span><span><button type="button" class="linkb" data-sl="all">${selSet.size>=allN?'':'Select all'}</button> <button type="button" class="linkb" data-sl="cancel">Cancel</button></span></div>
    <div class="selacts"><button type="button" class="btn line sm" data-sl="copy">Copy to…</button>${def?'':`<button type="button" class="btn line sm" data-sl="def">To Defaults</button>`}<button type="button" class="btn line sm danger" data-sl="del">Delete</button></div>`;
   el.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>selAct(b.dataset.sl));
 }
@@ -2718,7 +2725,7 @@ function planPanel(){let el=$('#psumBar');
   if(!planAdd||!['plan','defaults'].includes(tab)){if(el)el.remove();document.body.classList.remove('psumming');return}
   document.body.classList.add('psumming');
   if(!el){el=document.createElement('div');el.id='psumBar';el.className='sumbar';document.body.appendChild(el)}
-  const P=tab==='defaults'?TPL.plan:S&&S.plan;if(!P)return;let tot=0,n=0;for(const id of planSel){const c=P.cats.find(x=>x.id===id);if(c){tot+=+c.planned||0;n++}}
+  const P=tab==='defaults'?TPL.plan:S&&S.plan;if(!P)return;let tot=0,n=0;for(const id of planSel){const c=P.cats.find(x=>x.id===id);if(c){tot+=planAmt(c,tab==='defaults');n++}}
   el.innerHTML=`<div class="sbtop"><span>Add up planned</span><button type="button" class="linkb" data-psb="done">Done</button></div>
    <div class="sbtypes" role="radiogroup" aria-label="Quick pick">${PLAN_PICKS.map(([k,l])=>`<button type="button" role="radio" aria-checked="${k===planPick}" data-pp="${k}">${l}</button>`).join('')}</div>
    <div class="sbtotal"><b>${money(tot)}</b><span>planned · ${n} of ${P.cats.length} line${P.cats.length>1?'s':''} <button type="button" class="linkb" data-psb="${n?'none':'all'}">${n?'Uncheck all':'Check all'}</button></span></div>`;
@@ -2737,10 +2744,12 @@ document.addEventListener('click',e=>{
   e.stopPropagation();e.preventDefault();if(!r.dataset.pid)return;
   const id=r.dataset.pid;planSel.has(id)?planSel.delete(id):planSel.add(id);r.classList.toggle('picked',planSel.has(id));planPanel()},true);
 /* ---- Plan page: soft bars, tap to edit ---- */
+function planAmt(c,def){return (+c.planned||0)+(def?0:(+c.owed||0))}
 function planBar(t,l,def,locked,SC){
-  const k=t+':'+l.id,amt=t==='inc'?(+l.amt||0):(+l.planned||0),d=def?null:tplLine(t,l.id),dAmt=d?(t==='inc'?d.amt:d.planned):null;
-  let mark='';if(!def){if(l.only||!d)mark=`only ${esc(mName(key,'s'))}`;else if(dAmt!==amt)mark=`usually ${money(dAmt,0)}`;if(l.items&&l.items.length)mark=`${l.items.length} item${l.items.length>1?'s':''}`+(mark?' · '+mark:'')}
+  const k=t+':'+l.id,amt=t==='inc'?(+l.amt||0):planAmt(l,def),ow=t==='inc'||def?0:(+l.owed||0),d=def?null:tplLine(t,l.id),dAmt=d?(t==='inc'?d.amt:d.planned):null;
+  let mark='';if(!def){if(l.only||!d)mark=`only ${esc(mName(key,'s'))}`;else if(dAmt!==amt-ow)mark=`usually ${money(dAmt,0)}`;if(l.items&&l.items.length)mark=`${l.items.length} item${l.items.length>1?'s':''}`+(mark?' · '+mark:'')}
   if(l.cut)mark=(l.cut.pct>=100?'⏸ paused':'trimmed '+l.cut.pct+'%')+' · was '+money(l.cut.from,0);
+  if(ow>0.004)mark=`<span class="owed">incl. ${money(ow,0)} unpaid from ${esc(mName(l.owedFrom||addM(key,-1),'s'))}</span>`+(mark?' · '+mark:'');
   const att=!def&&t!=='inc'&&attCount(l)>0,shown=t!=='inc'&&!amt&&l.show;
   const w=SC>0?Math.min(100,amt/SC*100):0;
   return `<button type="button" class="pbr pbr2${t==='cat'&&planAdd&&planSel.has(l.id)?' picked':''}" data-flip="p${k}" data-pedit="${k}" ${t==='cat'?`data-pk="${esc(l.kind)}" data-pid="${esc(l.id)}"`:''}><span class="pbbar"><em style="width:${w}%"></em><span class="pbn">${esc(l.name)}${att?'<svg class="clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>':''}${shown?'<span class="pbe">shown in Actual</span>':''}</span></span><span class="pbamt"><b>${amt?money(amt,0):'<span class="muted">—</span>'}</b>${mark?`<small>${mark}</small>`:''}</span></button>`;
@@ -2866,7 +2875,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function planHTML(C,def){
   def=!!def;const p=def?TPL.plan:S.plan,mo=esc(mName(key,'s')),lk=def?lockState():null,locked=def?lk.st!=='open':pastLocked();
   const inc=p.income.reduce((a,i)=>a+i.amt,0),exp=p.cats.reduce((a,c)=>a+c.planned+(def?0:(c.owed||0)),0);
-  const incSC=Math.max(1,...p.income.map(i=>+i.amt||0)),catSC=Math.max(1,...p.cats.map(c=>+c.planned||0));
+  const incSC=Math.max(1,...p.income.map(i=>+i.amt||0)),catSC=Math.max(1,...p.cats.map(c=>planAmt(c,def)));
   const gap=inc-exp,over=gap<-0.5;
   let h=(def?'':pastBanner())+`<div class="hero phero"><small><b class="hlab">${def?'Defaults':'Plan'}</b> · ${def?'every month':esc(mName(key))}</small><div class="big${over?' neg':''}">${over?'−':''}${money(Math.abs(gap),0)}</div>${over&&!locked?`<button type="button" class="findgap" data-triage>Find ${money(-gap,0)} →</button>`:''}<p class="psub">${over?'Planned expenses exceed planned income':gap>0.5?'Left: planned income minus planned expenses':'Planned income fully assigned ✓'}</p>
   <div class="hbar">${barHTML(exp,inc,'#fff','')}</div><p class="hfoot">Income <b>${money(inc,0)}</b> · expenses <b>${money(exp,0)}</b></p></div>`;
@@ -2878,7 +2887,7 @@ function planHTML(C,def){
   h+=`<h2 class="big2">Expenses <small><b>${money(exp,0)}</b> <i>planned</i></small></h2>
   <div class="seg mini asort three"><button type="button" data-psort="big" aria-pressed="${!planAdd&&psort==='big'}">Biggest first</button><button type="button" data-psort="grp" aria-pressed="${!planAdd&&psort==='grp'}">By group</button><button type="button" id="planAddUp" aria-pressed="${planAdd}"><b>Σ</b> Add up</button></div>`;
   if(!over&&!locked)h+=`<button type="button" class="linkb copyb" data-triage>If money gets tight: what can give?</button>`;
-  if(psort==='big'){h+=`<div class="card pbars">${[...p.cats].sort((a,b)=>(b.planned-a.planned)||a.name.localeCompare(b.name)).map(c=>planBar('cat',c,def,locked,catSC)).join('')}${locked?'':`<div class="pl"><button type="button" class="btn ghost sm" data-newline="${def?'defaults':'plan'}" style="grid-column:1/-1;justify-self:start">+ Add expense</button></div>`}</div>`}
+  if(psort==='big'){h+=`<div class="card pbars">${[...p.cats].sort((a,b)=>(planAmt(b,def)-planAmt(a,def))||a.name.localeCompare(b.name)).map(c=>planBar('cat',c,def,locked,catSC)).join('')}${locked?'':`<div class="pl"><button type="button" class="btn ghost sm" data-newline="${def?'defaults':'plan'}" style="grid-column:1/-1;justify-self:start">+ Add expense</button></div>`}</div>`}
   else h+=GS.map(l=>`<div class="card gcard"><div class="ghead in"><input class="gname" data-grp="${esc(l)}" value="${esc(l)}" maxlength="40" aria-label="Group name" ${locked?'disabled':''}><span>${money(p.cats.filter(c=>gName(c)===l).reduce((a,c)=>a+c.planned+(def?0:(c.owed||0)),0),0)}</span></div><div class="pbars">${p.cats.filter(c=>gName(c)===l).map(c=>planBar('cat',c,def,locked,catSC)).join('')}</div>${locked?'':`<div class="pl"><button type="button" class="btn ghost sm" data-addcat="${esc(l)}" style="grid-column:1/-1;justify-self:start">+ Add to ${esc(l)}</button></div>`}</div>`).join('');
   if(!locked&&psort!=='big')h+=`<h3>New group</h3><div class="card"><form class="pl" id="grpF"><input id="grpIn" maxlength="40" placeholder="e.g. Pets" aria-label="New group name" style="grid-column:1/3"><button class="btn ghost sm" style="min-height:46px">Add</button></form></div>`;
   if(!locked&&copyOn())h+=`<button type="button" class="linkb copyb bottom" data-copy="${def?'defaults':'plan'}">⧉ Copy amounts from a month</button>`;
